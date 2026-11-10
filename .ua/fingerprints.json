@@ -1,0 +1,5402 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "",
+  "generatedAt": "2026-11-09T21:01:42.558Z",
+  "files": {
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "259ee5352fe613ad9903b56fe6537089f8ec68246a3abe6d6b57321d3cfa2ba3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 120,
+      "hasStructuralAnalysis": true
+    },
+    "build.gradle": {
+      "filePath": "build.gradle",
+      "contentHash": "b9610d2ad41c8c1d3820c94c519e2786356af32369f6ab7dff0baa419cbcdbc3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 74,
+      "hasStructuralAnalysis": false
+    },
+    "deploy.sh": {
+      "filePath": "deploy.sh",
+      "contentHash": "a81a20c69058f3c93ea58105bb2cf3025a71480a8c036ac8c55ec00da8e36ba7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "deploy/com.lantz.mealie-helper.plist": {
+      "filePath": "deploy/com.lantz.mealie-helper.plist",
+      "contentHash": "51d36a4c7c25ed299018cbcddbc24f327ba5de4ef3567a5a6fe2df2a5245f12c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 65,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/index.html": {
+      "filePath": "frontend/index.html",
+      "contentHash": "a0bc7abe61b22fabce89e74d1648f33732910fb8b1274bdc20e2900777c725ca",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 173,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/package.json": {
+      "filePath": "frontend/package.json",
+      "contentHash": "8c717719427bd5f9063c0f8113693f158301fb669f70505c372dd82e7cad4498",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/app.js": {
+      "filePath": "frontend/src/app.js",
+      "contentHash": "4fc71a026697c0b0fbf36a173010eb576ea0a7cf65ba9323b2257da99221baeb",
+      "functions": [
+        {
+          "name": "blankState",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "el",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "show",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "hide",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "isHidden",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "isValidUrl",
+          "params": [
+            "s"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "escHtml",
+          "params": [
+            "s"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "formatDuration",
+          "params": [
+            "iso"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "store",
+          "params": [
+            "key",
+            "value"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "load",
+          "params": [
+            "key"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "apiError",
+          "params": [
+            "res",
+            "fallback"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "showError",
+          "params": [
+            "boxId",
+            "e"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "postJson",
+          "params": [
+            "path",
+            "body"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "showPanel",
+          "params": [
+            "name"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "setMode",
+          "params": [
+            "mode"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "failToStart",
+          "params": [
+            "e"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "generate",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "importUrl",
+          "params": [],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "transcribeVideo",
+          "params": [],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "finishJob",
+          "params": [
+            "pending"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "onVisible",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "sleep",
+          "params": [
+            "ms"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "waitForJob",
+          "params": [
+            "pending"
+          ],
+          "exported": false,
+          "lineCount": 43
+        },
+        {
+          "name": "openReview",
+          "params": [
+            "recipe"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "saveDraft",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "setField",
+          "params": [
+            "key",
+            "value"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "renderForm",
+          "params": [],
+          "exported": false,
+          "lineCount": 25
+        },
+        {
+          "name": "removeButton",
+          "params": [
+            "field",
+            "i",
+            "label"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "renderIngredients",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "renderSteps",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "renderNotes",
+          "params": [],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "removeAt",
+          "params": [
+            "field",
+            "i"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "addIngredient",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "addStep",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "wireList",
+          "params": [
+            "id",
+            "onEdit"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "toggleAdvanced",
+          "params": [],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "syncJson",
+          "params": [],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "onJsonInput",
+          "params": [],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "cleanedRecipe",
+          "params": [
+            "recipe"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "setSaving",
+          "params": [
+            "saving"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "save",
+          "params": [],
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "renderSaved",
+          "params": [
+            "requestedName",
+            "slug",
+            "savedName"
+          ],
+          "exported": false,
+          "lineCount": 26
+        },
+        {
+          "name": "generateImage",
+          "params": [],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "startOver",
+          "params": [],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "updateFilePick",
+          "params": [],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "watchUrl",
+          "params": [
+            "id",
+            "onEnter"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "loadConfig",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "wire",
+          "params": [],
+          "exported": false,
+          "lineCount": 36
+        },
+        {
+          "name": "start",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "currentState",
+          "params": [],
+          "exported": true,
+          "lineCount": 1
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "PENDING_KEY",
+        "DRAFT_KEY",
+        "POLL_MS",
+        "isValidUrl",
+        "escHtml",
+        "formatDuration",
+        "store",
+        "load",
+        "apiError",
+        "setMode",
+        "generate",
+        "importUrl",
+        "transcribeVideo",
+        "openReview",
+        "cleanedRecipe",
+        "save",
+        "generateImage",
+        "startOver",
+        "start",
+        "currentState"
+      ],
+      "totalLines": 599,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/main.js": {
+      "filePath": "frontend/src/main.js",
+      "contentHash": "1bf1d7cc89e81b6135115e92652ed10a9910e4ffa421f8cc9ad047bd79246cc9",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./styles.css",
+          "specifiers": []
+        },
+        {
+          "source": "./app.js",
+          "specifiers": [
+            "start"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/styles.css": {
+      "filePath": "frontend/src/styles.css",
+      "contentHash": "8fd8509fabca1cef152c0db0feac7188e790ccd4e960c4b3dfd53caa71dab575",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 209,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/test/app.test.js": {
+      "filePath": "frontend/test/app.test.js",
+      "contentHash": "26231711378916ef01d98fd74bdbfaad82272e322777ac17a8239b2389530368",
+      "functions": [
+        {
+          "name": "bodyOf",
+          "params": [
+            "fetchMock",
+            "path"
+          ],
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vitest",
+          "specifiers": [
+            "afterEach",
+            "beforeEach",
+            "describe",
+            "expect",
+            "it",
+            "vi"
+          ]
+        },
+        {
+          "source": "./helpers.js",
+          "specifiers": [
+            "$",
+            "boot",
+            "flush",
+            "key",
+            "reply",
+            "type",
+            "visible"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 563,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/test/helpers.js": {
+      "filePath": "frontend/test/helpers.js",
+      "contentHash": "c8ba12494b185244239f28704c9cb5b27a86366cba24a1eaf0fd65ea01177e4c",
+      "functions": [
+        {
+          "name": "reply",
+          "params": [
+            "body"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "boot",
+          "params": [],
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "$",
+          "params": [],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "visible",
+          "params": [],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "type",
+          "params": [
+            "id",
+            "value"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "key",
+          "params": [
+            "id",
+            "k"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "flush",
+          "params": [],
+          "exported": true,
+          "lineCount": 1
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:fs",
+          "specifiers": [
+            "readFileSync"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "resolve"
+          ]
+        },
+        {
+          "source": "vitest",
+          "specifiers": [
+            "vi"
+          ]
+        }
+      ],
+      "exports": [
+        "reply",
+        "boot",
+        "$",
+        "visible",
+        "type",
+        "key",
+        "flush"
+      ],
+      "totalLines": 68,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/test/setup.js": {
+      "filePath": "frontend/test/setup.js",
+      "contentHash": "b6f294ab9233ba0925e0dda12dd7794c6dd6a309d6b0e27972c1005fec515a5a",
+      "functions": [],
+      "classes": [
+        {
+          "name": "MemoryStorage",
+          "methods": [
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 15
+        }
+      ],
+      "imports": [
+        {
+          "source": "vitest",
+          "specifiers": [
+            "afterEach"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/vite.config.js": {
+      "filePath": "frontend/vite.config.js",
+      "contentHash": "7009906023f78418c17057404c8194b5546fad3a9eefc2e5f42d3c8559e81ac0",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "gradlew": {
+      "filePath": "gradlew",
+      "contentHash": "fb68debc1b1acf8ec55dc0d5e5495e1dedd0bd6b61f304bee61613eeb2bd9b92",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 249,
+      "hasStructuralAnalysis": false
+    },
+    "gradlew.bat": {
+      "filePath": "gradlew.bat",
+      "contentHash": "9ca26d733ada3a45f27b2151288f54e75c9f95b287d1f82ef942ec5cc2d4f006",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 94,
+      "hasStructuralAnalysis": false
+    },
+    "restart.sh": {
+      "filePath": "restart.sh",
+      "contentHash": "95fef3195626a457be84f91a359ce352edba1568358f9e4f2103d42044a897d7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    "run.sh": {
+      "filePath": "run.sh",
+      "contentHash": "a501856601e280797131aaa69c5e037fe362405307a2cfd97909abc58cd476f5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "settings.gradle": {
+      "filePath": "settings.gradle",
+      "contentHash": "ce0fbbd304849950a386ed0f12e5910a3c4f5363141642c64a6e912e43069a03",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "src/main/java/com/lantz/mealiehelper/ConfigController.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/ConfigController.java",
+      "contentHash": "a6a6d68c2973ea20854c1dafbe052d9da01ee2d8544da1d40784bc0ceb74e384",
+      "functions": [
+        {
+          "name": "ConfigController",
+          "params": [
+            "props"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "config",
+          "params": [],
+          "returnType": "Map<String, String>",
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "ConfigController",
+          "methods": [
+            "ConfigController",
+            "config"
+          ],
+          "properties": [
+            "mealieUrl"
+          ],
+          "exported": true,
+          "lineCount": 24
+        }
+      ],
+      "imports": [
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.GetMapping",
+          "specifiers": [
+            "GetMapping"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.RestController",
+          "specifiers": [
+            "RestController"
+          ]
+        }
+      ],
+      "exports": [
+        "ConfigController",
+        "config",
+        "ConfigController"
+      ],
+      "totalLines": 35,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/FriendlyErrors.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/FriendlyErrors.java",
+      "contentHash": "67038d2e7ff582db9ab7f5602a8eb114ec93b0c60340371b79aa1597b4459072",
+      "functions": [
+        {
+          "name": "FriendlyErrors",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "body",
+          "params": [
+            "e",
+            "fallback"
+          ],
+          "returnType": "Map<String, Object>",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "detail",
+          "params": [
+            "e"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "explain",
+          "params": [
+            "e",
+            "fallback"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 36
+        }
+      ],
+      "classes": [
+        {
+          "name": "FriendlyErrors",
+          "methods": [
+            "FriendlyErrors",
+            "body",
+            "detail",
+            "explain"
+          ],
+          "properties": [
+            "PRIVATE_POST",
+            "NOT_A_VIDEO",
+            "TOO_SLOW",
+            "NO_RECIPE",
+            "HELPER_DOWN",
+            "COOKBOOK_DOWN",
+            "NEEDS_NAME"
+          ],
+          "exported": false,
+          "lineCount": 87
+        }
+      ],
+      "imports": [
+        {
+          "source": "java.net.ConnectException",
+          "specifiers": [
+            "ConnectException"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpTimeoutException",
+          "specifiers": [
+            "HttpTimeoutException"
+          ]
+        },
+        {
+          "source": "java.util.HashMap",
+          "specifiers": [
+            "HashMap"
+          ]
+        },
+        {
+          "source": "java.util.Locale",
+          "specifiers": [
+            "Locale"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 101,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/ImageService.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/ImageService.java",
+      "contentHash": "013fa423370c37be7f07b25588e567a86404db834b854946af8cdd123f794a69",
+      "functions": [
+        {
+          "name": "ImageService",
+          "params": [
+            "props",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "generatePng",
+          "params": [
+            "prompt"
+          ],
+          "returnType": "byte[]",
+          "exported": true,
+          "lineCount": 47
+        }
+      ],
+      "classes": [
+        {
+          "name": "ImageService",
+          "methods": [
+            "ImageService",
+            "generatePng"
+          ],
+          "properties": [
+            "log",
+            "props",
+            "objectMapper",
+            "http"
+          ],
+          "exported": true,
+          "lineCount": 82
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.fasterxml.jackson.databind.JsonNode",
+          "specifiers": [
+            "JsonNode"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.node.ObjectNode",
+          "specifiers": [
+            "ObjectNode"
+          ]
+        },
+        {
+          "source": "java.net.URI",
+          "specifiers": [
+            "URI"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpClient",
+          "specifiers": [
+            "HttpClient"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpClient.Version",
+          "specifiers": [
+            "Version"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpRequest",
+          "specifiers": [
+            "HttpRequest"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpResponse",
+          "specifiers": [
+            "HttpResponse"
+          ]
+        },
+        {
+          "source": "java.nio.charset.StandardCharsets",
+          "specifiers": [
+            "StandardCharsets"
+          ]
+        },
+        {
+          "source": "java.time.Duration",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "java.util.Base64",
+          "specifiers": [
+            "Base64"
+          ]
+        },
+        {
+          "source": "org.slf4j.Logger",
+          "specifiers": [
+            "Logger"
+          ]
+        },
+        {
+          "source": "org.slf4j.LoggerFactory",
+          "specifiers": [
+            "LoggerFactory"
+          ]
+        },
+        {
+          "source": "org.springframework.stereotype.Service",
+          "specifiers": [
+            "Service"
+          ]
+        }
+      ],
+      "exports": [
+        "ImageService",
+        "generatePng",
+        "ImageService"
+      ],
+      "totalLines": 111,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/MealieConfig.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/MealieConfig.java",
+      "contentHash": "c391f907a73311d3c0c6ba115139facfa4c08a7dc3fe4ae23ff2b2d0c42cbf43",
+      "functions": [
+        {
+          "name": "MealieConfig",
+          "params": [],
+          "exported": true,
+          "lineCount": 1
+        }
+      ],
+      "classes": [
+        {
+          "name": "MealieConfig",
+          "methods": [
+            "MealieConfig"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.springframework.boot.context.properties.EnableConfigurationProperties",
+          "specifiers": [
+            "EnableConfigurationProperties"
+          ]
+        },
+        {
+          "source": "org.springframework.context.annotation.Configuration",
+          "specifiers": [
+            "Configuration"
+          ]
+        }
+      ],
+      "exports": [
+        "MealieConfig",
+        "MealieConfig"
+      ],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/MealieHelperApplication.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/MealieHelperApplication.java",
+      "contentHash": "f3176865d0a8a914b5be6d78475a1339fdd6d0235127bc66183f551095627085",
+      "functions": [
+        {
+          "name": "main",
+          "params": [
+            "args"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "MealieHelperApplication",
+          "methods": [
+            "main"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.springframework.boot.SpringApplication",
+          "specifiers": [
+            "SpringApplication"
+          ]
+        },
+        {
+          "source": "org.springframework.boot.autoconfigure.SpringBootApplication",
+          "specifiers": [
+            "SpringBootApplication"
+          ]
+        }
+      ],
+      "exports": [
+        "main",
+        "MealieHelperApplication"
+      ],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/MealieProperties.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/MealieProperties.java",
+      "contentHash": "a242a4229fbe4c87086ce4614a964cfc8f836da13826a262fd7576a00d39625b",
+      "functions": [
+        {
+          "name": "MealieProperties",
+          "params": [],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "getBaseUrl",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setBaseUrl",
+          "params": [
+            "baseUrl"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getToken",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setToken",
+          "params": [
+            "token"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getAnthropicUrl",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setAnthropicUrl",
+          "params": [
+            "anthropicUrl"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getAnthropicApiKey",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setAnthropicApiKey",
+          "params": [
+            "anthropicApiKey"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getAnthropicModel",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setAnthropicModel",
+          "params": [
+            "anthropicModel"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getAnthropicMaxTokens",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setAnthropicMaxTokens",
+          "params": [
+            "anthropicMaxTokens"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getAnthropicTimeoutSeconds",
+          "params": [],
+          "returnType": "long",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setAnthropicTimeoutSeconds",
+          "params": [
+            "anthropicTimeoutSeconds"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getWhisperBaseUrl",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setWhisperBaseUrl",
+          "params": [
+            "whisperBaseUrl"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getYtDlpPath",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setYtDlpPath",
+          "params": [
+            "ytDlpPath"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getYtDlpTimeoutSeconds",
+          "params": [],
+          "returnType": "long",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setYtDlpTimeoutSeconds",
+          "params": [
+            "ytDlpTimeoutSeconds"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getFfmpegPath",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setFfmpegPath",
+          "params": [
+            "ffmpegPath"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getFfmpegTimeoutSeconds",
+          "params": [],
+          "returnType": "long",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setFfmpegTimeoutSeconds",
+          "params": [
+            "ffmpegTimeoutSeconds"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getVisionUrl",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setVisionUrl",
+          "params": [
+            "visionUrl"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getVisionModel",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setVisionModel",
+          "params": [
+            "visionModel"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getVisionTimeoutSeconds",
+          "params": [],
+          "returnType": "long",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setVisionTimeoutSeconds",
+          "params": [
+            "visionTimeoutSeconds"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getMaxFrames",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setMaxFrames",
+          "params": [
+            "maxFrames"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getFramesPerBatch",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setFramesPerBatch",
+          "params": [
+            "framesPerBatch"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getImageUrl",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setImageUrl",
+          "params": [
+            "imageUrl"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getImageModel",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setImageModel",
+          "params": [
+            "imageModel"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getImageTimeoutSeconds",
+          "params": [],
+          "returnType": "long",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setImageTimeoutSeconds",
+          "params": [
+            "imageTimeoutSeconds"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getImageWidth",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setImageWidth",
+          "params": [
+            "imageWidth"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "getImageHeight",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setImageHeight",
+          "params": [
+            "imageHeight"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "MealieProperties",
+          "methods": [
+            "MealieProperties",
+            "getBaseUrl",
+            "setBaseUrl",
+            "getToken",
+            "setToken",
+            "getAnthropicUrl",
+            "setAnthropicUrl",
+            "getAnthropicApiKey",
+            "setAnthropicApiKey",
+            "getAnthropicModel",
+            "setAnthropicModel",
+            "getAnthropicMaxTokens",
+            "setAnthropicMaxTokens",
+            "getAnthropicTimeoutSeconds",
+            "setAnthropicTimeoutSeconds",
+            "getWhisperBaseUrl",
+            "setWhisperBaseUrl",
+            "getYtDlpPath",
+            "setYtDlpPath",
+            "getYtDlpTimeoutSeconds",
+            "setYtDlpTimeoutSeconds",
+            "getFfmpegPath",
+            "setFfmpegPath",
+            "getFfmpegTimeoutSeconds",
+            "setFfmpegTimeoutSeconds",
+            "getVisionUrl",
+            "setVisionUrl",
+            "getVisionModel",
+            "setVisionModel",
+            "getVisionTimeoutSeconds",
+            "setVisionTimeoutSeconds",
+            "getMaxFrames",
+            "setMaxFrames",
+            "getFramesPerBatch",
+            "setFramesPerBatch",
+            "getImageUrl",
+            "setImageUrl",
+            "getImageModel",
+            "setImageModel",
+            "getImageTimeoutSeconds",
+            "setImageTimeoutSeconds",
+            "getImageWidth",
+            "setImageWidth",
+            "getImageHeight",
+            "setImageHeight"
+          ],
+          "properties": [
+            "baseUrl",
+            "token",
+            "anthropicUrl",
+            "anthropicApiKey",
+            "anthropicModel",
+            "anthropicMaxTokens",
+            "anthropicTimeoutSeconds",
+            "whisperBaseUrl",
+            "ytDlpPath",
+            "ytDlpTimeoutSeconds",
+            "ffmpegPath",
+            "ffmpegTimeoutSeconds",
+            "visionUrl",
+            "visionModel",
+            "visionTimeoutSeconds",
+            "maxFrames",
+            "framesPerBatch",
+            "imageUrl",
+            "imageModel",
+            "imageTimeoutSeconds",
+            "imageWidth",
+            "imageHeight"
+          ],
+          "exported": true,
+          "lineCount": 428
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.springframework.boot.context.properties.ConfigurationProperties",
+          "specifiers": [
+            "ConfigurationProperties"
+          ]
+        }
+      ],
+      "exports": [
+        "MealieProperties",
+        "getBaseUrl",
+        "setBaseUrl",
+        "getToken",
+        "setToken",
+        "getAnthropicUrl",
+        "setAnthropicUrl",
+        "getAnthropicApiKey",
+        "setAnthropicApiKey",
+        "getAnthropicModel",
+        "setAnthropicModel",
+        "getAnthropicMaxTokens",
+        "setAnthropicMaxTokens",
+        "getAnthropicTimeoutSeconds",
+        "setAnthropicTimeoutSeconds",
+        "getWhisperBaseUrl",
+        "setWhisperBaseUrl",
+        "getYtDlpPath",
+        "setYtDlpPath",
+        "getYtDlpTimeoutSeconds",
+        "setYtDlpTimeoutSeconds",
+        "getFfmpegPath",
+        "setFfmpegPath",
+        "getFfmpegTimeoutSeconds",
+        "setFfmpegTimeoutSeconds",
+        "getVisionUrl",
+        "setVisionUrl",
+        "getVisionModel",
+        "setVisionModel",
+        "getVisionTimeoutSeconds",
+        "setVisionTimeoutSeconds",
+        "getMaxFrames",
+        "setMaxFrames",
+        "getFramesPerBatch",
+        "setFramesPerBatch",
+        "getImageUrl",
+        "setImageUrl",
+        "getImageModel",
+        "setImageModel",
+        "getImageTimeoutSeconds",
+        "setImageTimeoutSeconds",
+        "getImageWidth",
+        "setImageWidth",
+        "getImageHeight",
+        "setImageHeight",
+        "MealieProperties"
+      ],
+      "totalLines": 443,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/MealieService.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/MealieService.java",
+      "contentHash": "fa04425156e672094b4a1fa8fab921ea81b80460523c93c8a3620721fe6baf80",
+      "functions": [
+        {
+          "name": "MealieService",
+          "params": [
+            "props",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "importFromUrl",
+          "params": [
+            "url"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "saveRecipe",
+          "params": [
+            "recipeJson"
+          ],
+          "returnType": "SavedRecipe",
+          "exported": true,
+          "lineCount": 70
+        },
+        {
+          "name": "uniqueName",
+          "params": [
+            "name",
+            "taken"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "existingNames",
+          "params": [
+            "name"
+          ],
+          "returnType": "Set<String>",
+          "exported": false,
+          "lineCount": 34
+        },
+        {
+          "name": "fetchRecipeId",
+          "params": [
+            "slug"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "buildPatchBody",
+          "params": [
+            "recipeJson",
+            "recipeId"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 25
+        },
+        {
+          "name": "uploadRecipeImage",
+          "params": [
+            "slug",
+            "imageBytes"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 36
+        },
+        {
+          "name": "toSlug",
+          "params": [
+            "name"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "deleteStub",
+          "params": [
+            "slug"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "MealieService",
+          "methods": [
+            "MealieService",
+            "importFromUrl",
+            "saveRecipe",
+            "uniqueName",
+            "existingNames",
+            "fetchRecipeId",
+            "buildPatchBody",
+            "uploadRecipeImage",
+            "toSlug",
+            "deleteStub"
+          ],
+          "properties": [
+            "log",
+            "SEQ",
+            "http",
+            "props",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 303
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "java.io.ByteArrayOutputStream",
+          "specifiers": [
+            "ByteArrayOutputStream"
+          ]
+        },
+        {
+          "source": "java.net.URI",
+          "specifiers": [
+            "URI"
+          ]
+        },
+        {
+          "source": "java.net.URLEncoder",
+          "specifiers": [
+            "URLEncoder"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpClient",
+          "specifiers": [
+            "HttpClient"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpClient.Version",
+          "specifiers": [
+            "Version"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpRequest",
+          "specifiers": [
+            "HttpRequest"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpResponse",
+          "specifiers": [
+            "HttpResponse"
+          ]
+        },
+        {
+          "source": "java.nio.charset.StandardCharsets",
+          "specifiers": [
+            "StandardCharsets"
+          ]
+        },
+        {
+          "source": "java.time.Duration",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "java.util.HashSet",
+          "specifiers": [
+            "HashSet"
+          ]
+        },
+        {
+          "source": "java.util.List",
+          "specifiers": [
+            "List"
+          ]
+        },
+        {
+          "source": "java.util.Locale",
+          "specifiers": [
+            "Locale"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "java.util.Set",
+          "specifiers": [
+            "Set"
+          ]
+        },
+        {
+          "source": "java.util.UUID",
+          "specifiers": [
+            "UUID"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.atomic.AtomicLong",
+          "specifiers": [
+            "AtomicLong"
+          ]
+        },
+        {
+          "source": "org.slf4j.Logger",
+          "specifiers": [
+            "Logger"
+          ]
+        },
+        {
+          "source": "org.slf4j.LoggerFactory",
+          "specifiers": [
+            "LoggerFactory"
+          ]
+        },
+        {
+          "source": "org.springframework.stereotype.Service",
+          "specifiers": [
+            "Service"
+          ]
+        }
+      ],
+      "exports": [
+        "MealieService",
+        "importFromUrl",
+        "saveRecipe",
+        "MealieService"
+      ],
+      "totalLines": 335,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/RecipeAnthropicService.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/RecipeAnthropicService.java",
+      "contentHash": "71ea9ef3cb4ddaebf0e6b106a0102b3401649c090820e0f5f40937eb5b439408",
+      "functions": [
+        {
+          "name": "RecipeAnthropicService",
+          "params": [
+            "props",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "generateRecipeJson",
+          "params": [
+            "prompt"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "extractJson",
+          "params": [
+            "text"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 21
+        }
+      ],
+      "classes": [
+        {
+          "name": "RecipeAnthropicService",
+          "methods": [
+            "RecipeAnthropicService",
+            "generateRecipeJson",
+            "extractJson"
+          ],
+          "properties": [
+            "USER_TEMPLATE",
+            "props",
+            "provider"
+          ],
+          "exported": true,
+          "lineCount": 88
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "com.lantz.cloudchat.AnthropicMessagesChatProvider",
+          "specifiers": [
+            "AnthropicMessagesChatProvider"
+          ]
+        },
+        {
+          "source": "com.lantz.cloudchat.CloudChatProvider",
+          "specifiers": [
+            "CloudChatProvider"
+          ]
+        },
+        {
+          "source": "com.lantz.cloudchat.CloudChatRequest",
+          "specifiers": [
+            "CloudChatRequest"
+          ]
+        },
+        {
+          "source": "com.lantz.cloudchat.CloudHttp",
+          "specifiers": [
+            "CloudHttp"
+          ]
+        },
+        {
+          "source": "java.time.Duration",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "java.util.List",
+          "specifiers": [
+            "List"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "org.springframework.stereotype.Service",
+          "specifiers": [
+            "Service"
+          ]
+        }
+      ],
+      "exports": [
+        "RecipeAnthropicService",
+        "generateRecipeJson",
+        "RecipeAnthropicService"
+      ],
+      "totalLines": 106,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/RecipeController.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/RecipeController.java",
+      "contentHash": "5a23d2244cf7089168462a9631d11f183de7082feac2bf68519b6b56d89a1b03",
+      "functions": [
+        {
+          "name": "RecipeController",
+          "params": [
+            "anthropicService",
+            "mealieService",
+            "imageService",
+            "whisperService",
+            "videoDownloadService",
+            "jobService",
+            "frameService",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "generate",
+          "params": [
+            "body"
+          ],
+          "returnType": "ResponseEntity<?>",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "importUrl",
+          "params": [
+            "body"
+          ],
+          "returnType": "ResponseEntity<?>",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "transcribe",
+          "params": [
+            "file"
+          ],
+          "returnType": "ResponseEntity<?>",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "transcribeUrl",
+          "params": [
+            "body"
+          ],
+          "returnType": "ResponseEntity<?>",
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "job",
+          "params": [
+            "id"
+          ],
+          "returnType": "ResponseEntity<?>",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "recipeFromVideo",
+          "params": [
+            "text",
+            "sourceUrl"
+          ],
+          "returnType": "Object",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "buildVideoPrompt",
+          "params": [
+            "text"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 32
+        },
+        {
+          "name": "generateImage",
+          "params": [
+            "body"
+          ],
+          "returnType": "ResponseEntity<?>",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "failure",
+          "params": [
+            "e",
+            "fallback"
+          ],
+          "returnType": "ResponseEntity<?>",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "buildImagePrompt",
+          "params": [
+            "name",
+            "description"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "save",
+          "params": [
+            "recipeJson"
+          ],
+          "returnType": "ResponseEntity<?>",
+          "exported": true,
+          "lineCount": 9
+        }
+      ],
+      "classes": [
+        {
+          "name": "RecipeController",
+          "methods": [
+            "RecipeController",
+            "generate",
+            "importUrl",
+            "transcribe",
+            "transcribeUrl",
+            "job",
+            "recipeFromVideo",
+            "buildVideoPrompt",
+            "generateImage",
+            "failure",
+            "buildImagePrompt",
+            "save"
+          ],
+          "properties": [
+            "log",
+            "GENERATE_FAILED",
+            "IMPORT_FAILED",
+            "UPLOAD_FAILED",
+            "IMAGE_FAILED",
+            "SAVE_FAILED",
+            "anthropicService",
+            "mealieService",
+            "imageService",
+            "whisperService",
+            "videoDownloadService",
+            "jobService",
+            "frameService",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 312
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "org.slf4j.Logger",
+          "specifiers": [
+            "Logger"
+          ]
+        },
+        {
+          "source": "org.slf4j.LoggerFactory",
+          "specifiers": [
+            "LoggerFactory"
+          ]
+        },
+        {
+          "source": "org.springframework.http.HttpStatus",
+          "specifiers": [
+            "HttpStatus"
+          ]
+        },
+        {
+          "source": "org.springframework.http.ResponseEntity",
+          "specifiers": [
+            "ResponseEntity"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.GetMapping",
+          "specifiers": [
+            "GetMapping"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.PathVariable",
+          "specifiers": [
+            "PathVariable"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.PostMapping",
+          "specifiers": [
+            "PostMapping"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.RequestBody",
+          "specifiers": [
+            "RequestBody"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.RequestMapping",
+          "specifiers": [
+            "RequestMapping"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.RequestParam",
+          "specifiers": [
+            "RequestParam"
+          ]
+        },
+        {
+          "source": "org.springframework.web.bind.annotation.RestController",
+          "specifiers": [
+            "RestController"
+          ]
+        },
+        {
+          "source": "org.springframework.web.multipart.MultipartFile",
+          "specifiers": [
+            "MultipartFile"
+          ]
+        }
+      ],
+      "exports": [
+        "RecipeController",
+        "generate",
+        "importUrl",
+        "transcribe",
+        "transcribeUrl",
+        "job",
+        "generateImage",
+        "save",
+        "RecipeController"
+      ],
+      "totalLines": 335,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/RecipeJobService.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/RecipeJobService.java",
+      "contentHash": "d0b77a4492858ba3636ebae15ab3ead36ed7834661897b7822fe1f1023a5a288",
+      "functions": [
+        {
+          "name": "RecipeJobService",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "RecipeJobService",
+          "params": [
+            "executor",
+            "clock"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "submit",
+          "params": [
+            "work"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "get",
+          "params": [
+            "id"
+          ],
+          "returnType": "Optional<Job>",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "evictExpired",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "shutdown",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "RecipeJobService",
+          "methods": [
+            "RecipeJobService",
+            "RecipeJobService",
+            "submit",
+            "get",
+            "evictExpired",
+            "shutdown"
+          ],
+          "properties": [
+            "RETENTION",
+            "FALLBACK_ERROR",
+            "log",
+            "jobs",
+            "executor",
+            "clock"
+          ],
+          "exported": true,
+          "lineCount": 99
+        }
+      ],
+      "imports": [
+        {
+          "source": "jakarta.annotation.PreDestroy",
+          "specifiers": [
+            "PreDestroy"
+          ]
+        },
+        {
+          "source": "java.time.Clock",
+          "specifiers": [
+            "Clock"
+          ]
+        },
+        {
+          "source": "java.time.Duration",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "java.time.Instant",
+          "specifiers": [
+            "Instant"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "java.util.Optional",
+          "specifiers": [
+            "Optional"
+          ]
+        },
+        {
+          "source": "java.util.UUID",
+          "specifiers": [
+            "UUID"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.Callable",
+          "specifiers": [
+            "Callable"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.ConcurrentHashMap",
+          "specifiers": [
+            "ConcurrentHashMap"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.ExecutorService",
+          "specifiers": [
+            "ExecutorService"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.Executors",
+          "specifiers": [
+            "Executors"
+          ]
+        },
+        {
+          "source": "org.slf4j.Logger",
+          "specifiers": [
+            "Logger"
+          ]
+        },
+        {
+          "source": "org.slf4j.LoggerFactory",
+          "specifiers": [
+            "LoggerFactory"
+          ]
+        },
+        {
+          "source": "org.springframework.stereotype.Service",
+          "specifiers": [
+            "Service"
+          ]
+        }
+      ],
+      "exports": [
+        "RecipeJobService",
+        "submit",
+        "get",
+        "shutdown",
+        "RecipeJobService"
+      ],
+      "totalLines": 122,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/VideoDownloadService.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/VideoDownloadService.java",
+      "contentHash": "af9c7294d45e645cbb08911e4b07a0b69fd93dd20a2683800e356e4eb27296eb",
+      "functions": [
+        {
+          "name": "VideoDownloadService",
+          "params": [
+            "props",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "download",
+          "params": [
+            "url"
+          ],
+          "returnType": "DownloadedMedia",
+          "exported": true,
+          "lineCount": 56
+        },
+        {
+          "name": "validateUrl",
+          "params": [
+            "url"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "findMediaFile",
+          "params": [
+            "dir"
+          ],
+          "returnType": "Optional<Path>",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "readInfo",
+          "params": [
+            "infoJson"
+          ],
+          "returnType": "JsonNode",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "tail",
+          "params": [
+            "log"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "deleteRecursively",
+          "params": [
+            "dir"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "VideoDownloadService",
+          "methods": [
+            "VideoDownloadService",
+            "download",
+            "validateUrl",
+            "findMediaFile",
+            "readInfo",
+            "tail",
+            "deleteRecursively"
+          ],
+          "properties": [
+            "MEDIA_BASENAME",
+            "props",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 150
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.fasterxml.jackson.databind.JsonNode",
+          "specifiers": [
+            "JsonNode"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "java.io.IOException",
+          "specifiers": [
+            "IOException"
+          ]
+        },
+        {
+          "source": "java.net.URI",
+          "specifiers": [
+            "URI"
+          ]
+        },
+        {
+          "source": "java.net.URISyntaxException",
+          "specifiers": [
+            "URISyntaxException"
+          ]
+        },
+        {
+          "source": "java.nio.charset.StandardCharsets",
+          "specifiers": [
+            "StandardCharsets"
+          ]
+        },
+        {
+          "source": "java.nio.file.Files",
+          "specifiers": [
+            "Files"
+          ]
+        },
+        {
+          "source": "java.nio.file.Path",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "java.util.ArrayList",
+          "specifiers": [
+            "ArrayList"
+          ]
+        },
+        {
+          "source": "java.util.Comparator",
+          "specifiers": [
+            "Comparator"
+          ]
+        },
+        {
+          "source": "java.util.List",
+          "specifiers": [
+            "List"
+          ]
+        },
+        {
+          "source": "java.util.Optional",
+          "specifiers": [
+            "Optional"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.TimeUnit",
+          "specifiers": [
+            "TimeUnit"
+          ]
+        },
+        {
+          "source": "java.util.stream.Stream",
+          "specifiers": [
+            "Stream"
+          ]
+        },
+        {
+          "source": "org.springframework.stereotype.Service",
+          "specifiers": [
+            "Service"
+          ]
+        }
+      ],
+      "exports": [
+        "VideoDownloadService",
+        "download",
+        "VideoDownloadService"
+      ],
+      "totalLines": 173,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/VideoFrameService.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/VideoFrameService.java",
+      "contentHash": "ff7d2282bfbef1733764bfe2e7e8190a4c9e98225e01504ffc90e37ff48746bf",
+      "functions": [
+        {
+          "name": "VideoFrameService",
+          "params": [
+            "props",
+            "objectMapper"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "describe",
+          "params": [
+            "video",
+            "filename"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "extractFrames",
+          "params": [
+            "video",
+            "filename"
+          ],
+          "returnType": "List<byte[]>",
+          "exported": false,
+          "lineCount": 36
+        },
+        {
+          "name": "probeDurationSeconds",
+          "params": [
+            "input",
+            "dir"
+          ],
+          "returnType": "double",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "parseDurationSeconds",
+          "params": [
+            "ffmpegOutput"
+          ],
+          "returnType": "double",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "runFfmpeg",
+          "params": [
+            "dir",
+            "args"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "readFrames",
+          "params": [
+            "frames"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "readBatch",
+          "params": [
+            "frames"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "extension",
+          "params": [
+            "filename"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "deleteRecursively",
+          "params": [
+            "dir"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "VideoFrameService",
+          "methods": [
+            "VideoFrameService",
+            "describe",
+            "extractFrames",
+            "probeDurationSeconds",
+            "parseDurationSeconds",
+            "runFfmpeg",
+            "readFrames",
+            "readBatch",
+            "extension",
+            "deleteRecursively"
+          ],
+          "properties": [
+            "log",
+            "DURATION",
+            "VISION_MAX_TOKENS",
+            "OCR_PROMPT",
+            "props",
+            "vision"
+          ],
+          "exported": true,
+          "lineCount": 186
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "com.lantz.cloudchat.CloudChatProvider",
+          "specifiers": [
+            "CloudChatProvider"
+          ]
+        },
+        {
+          "source": "com.lantz.cloudchat.CloudChatRequest",
+          "specifiers": [
+            "CloudChatRequest"
+          ]
+        },
+        {
+          "source": "com.lantz.cloudchat.CloudHttp",
+          "specifiers": [
+            "CloudHttp"
+          ]
+        },
+        {
+          "source": "com.lantz.cloudchat.OpenAiCompatibleChatProvider",
+          "specifiers": [
+            "OpenAiCompatibleChatProvider"
+          ]
+        },
+        {
+          "source": "java.io.IOException",
+          "specifiers": [
+            "IOException"
+          ]
+        },
+        {
+          "source": "java.nio.charset.StandardCharsets",
+          "specifiers": [
+            "StandardCharsets"
+          ]
+        },
+        {
+          "source": "java.nio.file.Files",
+          "specifiers": [
+            "Files"
+          ]
+        },
+        {
+          "source": "java.nio.file.Path",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "java.time.Duration",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "java.util.ArrayList",
+          "specifiers": [
+            "ArrayList"
+          ]
+        },
+        {
+          "source": "java.util.Base64",
+          "specifiers": [
+            "Base64"
+          ]
+        },
+        {
+          "source": "java.util.Comparator",
+          "specifiers": [
+            "Comparator"
+          ]
+        },
+        {
+          "source": "java.util.List",
+          "specifiers": [
+            "List"
+          ]
+        },
+        {
+          "source": "java.util.Locale",
+          "specifiers": [
+            "Locale"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.TimeUnit",
+          "specifiers": [
+            "TimeUnit"
+          ]
+        },
+        {
+          "source": "java.util.regex.Matcher",
+          "specifiers": [
+            "Matcher"
+          ]
+        },
+        {
+          "source": "java.util.regex.Pattern",
+          "specifiers": [
+            "Pattern"
+          ]
+        },
+        {
+          "source": "java.util.stream.Stream",
+          "specifiers": [
+            "Stream"
+          ]
+        },
+        {
+          "source": "org.slf4j.Logger",
+          "specifiers": [
+            "Logger"
+          ]
+        },
+        {
+          "source": "org.slf4j.LoggerFactory",
+          "specifiers": [
+            "LoggerFactory"
+          ]
+        },
+        {
+          "source": "org.springframework.stereotype.Service",
+          "specifiers": [
+            "Service"
+          ]
+        }
+      ],
+      "exports": [
+        "VideoFrameService",
+        "describe",
+        "VideoFrameService"
+      ],
+      "totalLines": 219,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/java/com/lantz/mealiehelper/WhisperService.java": {
+      "filePath": "src/main/java/com/lantz/mealiehelper/WhisperService.java",
+      "contentHash": "cf7ebd7e88162436fb173d6053b02259415459f69acaa1ad14c0127ba953cb70",
+      "functions": [
+        {
+          "name": "WhisperService",
+          "params": [
+            "props"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "transcribe",
+          "params": [
+            "fileBytes",
+            "filename"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "safeFilename",
+          "params": [
+            "filename"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 5
+        }
+      ],
+      "classes": [
+        {
+          "name": "WhisperService",
+          "methods": [
+            "WhisperService",
+            "transcribe",
+            "safeFilename"
+          ],
+          "properties": [
+            "http",
+            "props"
+          ],
+          "exported": true,
+          "lineCount": 76
+        }
+      ],
+      "imports": [
+        {
+          "source": "java.io.ByteArrayOutputStream",
+          "specifiers": [
+            "ByteArrayOutputStream"
+          ]
+        },
+        {
+          "source": "java.net.URI",
+          "specifiers": [
+            "URI"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpClient",
+          "specifiers": [
+            "HttpClient"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpClient.Version",
+          "specifiers": [
+            "Version"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpRequest",
+          "specifiers": [
+            "HttpRequest"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpResponse",
+          "specifiers": [
+            "HttpResponse"
+          ]
+        },
+        {
+          "source": "java.nio.charset.StandardCharsets",
+          "specifiers": [
+            "StandardCharsets"
+          ]
+        },
+        {
+          "source": "java.time.Duration",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "java.util.UUID",
+          "specifiers": [
+            "UUID"
+          ]
+        },
+        {
+          "source": "org.springframework.stereotype.Service",
+          "specifiers": [
+            "Service"
+          ]
+        }
+      ],
+      "exports": [
+        "WhisperService",
+        "transcribe",
+        "WhisperService"
+      ],
+      "totalLines": 91,
+      "hasStructuralAnalysis": true
+    },
+    "src/main/resources/application.properties": {
+      "filePath": "src/main/resources/application.properties",
+      "contentHash": "24e0f553cd46e85ebd53bcec1e3a5c33f1c9a16fdb4b876a5b5180ab0b0bcd1c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 59,
+      "hasStructuralAnalysis": false
+    },
+    "src/test/java/com/lantz/mealiehelper/ConfigControllerTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/ConfigControllerTest.java",
+      "contentHash": "5e3c53d3d654ea1d50e73df382480db0ad6548776c73f113bbbb524b87b0eef7",
+      "functions": [
+        {
+          "name": "mealieUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "unset",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        }
+      ],
+      "classes": [
+        {
+          "name": "ConfigControllerTest",
+          "methods": [
+            "mealieUrl",
+            "unset"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 17
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/DirectExecutorService.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/DirectExecutorService.java",
+      "contentHash": "dbc380806f6f4935801fbada8caa459f5435f60a70e29e35b4f8ffaa8441bca4",
+      "functions": [
+        {
+          "name": "execute",
+          "params": [
+            "command"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "shutdown",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "shutdownNow",
+          "params": [],
+          "returnType": "List<Runnable>",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "isShutdown",
+          "params": [],
+          "returnType": "boolean",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "isTerminated",
+          "params": [],
+          "returnType": "boolean",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "awaitTermination",
+          "params": [
+            "timeout",
+            "unit"
+          ],
+          "returnType": "boolean",
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "DirectExecutorService",
+          "methods": [
+            "execute",
+            "shutdown",
+            "shutdownNow",
+            "isShutdown",
+            "isTerminated",
+            "awaitTermination"
+          ],
+          "properties": [
+            "shutdown"
+          ],
+          "exported": false,
+          "lineCount": 35
+        }
+      ],
+      "imports": [
+        {
+          "source": "java.util.List",
+          "specifiers": [
+            "List"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.AbstractExecutorService",
+          "specifiers": [
+            "AbstractExecutorService"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.TimeUnit",
+          "specifiers": [
+            "TimeUnit"
+          ]
+        }
+      ],
+      "exports": [
+        "execute",
+        "shutdown",
+        "shutdownNow",
+        "isShutdown",
+        "isTerminated",
+        "awaitTermination"
+      ],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/FriendlyErrorsTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/FriendlyErrorsTest.java",
+      "contentHash": "4860e3242a4d50ebe7066415e18919b615b29eca2ce6bd6e1319a51b0d969e44",
+      "functions": [
+        {
+          "name": "explain",
+          "params": [
+            "e"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "ytDlp",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "contentProblems",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "outages",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "mealieClientError",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "fallback",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "body",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "FriendlyErrorsTest",
+          "methods": [
+            "explain",
+            "ytDlp",
+            "contentProblems",
+            "outages",
+            "mealieClientError",
+            "fallback",
+            "body"
+          ],
+          "properties": [
+            "FALLBACK"
+          ],
+          "exported": false,
+          "lineCount": 79
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "java.net.ConnectException",
+          "specifiers": [
+            "ConnectException"
+          ]
+        },
+        {
+          "source": "java.net.http.HttpTimeoutException",
+          "specifiers": [
+            "HttpTimeoutException"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 90,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/ImageServiceTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/ImageServiceTest.java",
+      "contentHash": "c6f6207ee60d5d2e433f0958ad57d82920285478b31eb2ca95f1ac5bb0d56f7c",
+      "functions": [
+        {
+          "name": "setUp",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "tearDown",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "reply",
+          "params": [
+            "body"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "defaultRequest",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "sizeOptions",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "responseFieldAndDataUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "noImage",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "httpError",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "ImageServiceTest",
+          "methods": [
+            "setUp",
+            "tearDown",
+            "reply",
+            "defaultRequest",
+            "sizeOptions",
+            "responseFieldAndDataUrl",
+            "noImage",
+            "httpError"
+          ],
+          "properties": [
+            "PNG",
+            "B64",
+            "wireMock",
+            "props",
+            "service"
+          ],
+          "exported": false,
+          "lineCount": 91
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.github.tomakehurst.wiremock.client.WireMock",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.lantz.mealiehelper.TestNet.LOOPBACK",
+          "specifiers": [
+            "LOOPBACK"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.WireMockServer",
+          "specifiers": [
+            "WireMockServer"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.core.WireMockConfiguration",
+          "specifiers": [
+            "WireMockConfiguration"
+          ]
+        },
+        {
+          "source": "java.util.Base64",
+          "specifiers": [
+            "Base64"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.AfterEach",
+          "specifiers": [
+            "AfterEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.BeforeEach",
+          "specifiers": [
+            "BeforeEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 107,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/MealieConfigTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/MealieConfigTest.java",
+      "contentHash": "67aa9ea273c2517c8ac73719d1e8eed70e97146153dae478ea6f2cc450f46a0f",
+      "functions": [
+        {
+          "name": "instantiation",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        }
+      ],
+      "classes": [
+        {
+          "name": "MealieConfigTest",
+          "methods": [
+            "instantiation"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 9
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/MealieHelperApplicationTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/MealieHelperApplicationTest.java",
+      "contentHash": "c180eb38c0104eafccecf8debe15eeea72fdcca90b9594518ff4d845d0e174e5",
+      "functions": [
+        {
+          "name": "props",
+          "params": [
+            "registry"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "servesConfigJobsAndHealth",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "routerAndImageUrlsComeFromTheClusterKeys",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        }
+      ],
+      "classes": [
+        {
+          "name": "MealieHelperApplicationTest",
+          "methods": [
+            "props",
+            "servesConfigJobsAndHealth",
+            "routerAndImageUrlsComeFromTheClusterKeys"
+          ],
+          "properties": [
+            "http",
+            "mealie"
+          ],
+          "exported": false,
+          "lineCount": 30
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.assertj.core.api.Assertions.assertThat",
+          "specifiers": [
+            "assertThat"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        },
+        {
+          "source": "org.springframework.beans.factory.annotation.Autowired",
+          "specifiers": [
+            "Autowired"
+          ]
+        },
+        {
+          "source": "org.springframework.boot.test.context.SpringBootTest",
+          "specifiers": [
+            "SpringBootTest"
+          ]
+        },
+        {
+          "source": "org.springframework.boot.test.web.client.TestRestTemplate",
+          "specifiers": [
+            "TestRestTemplate"
+          ]
+        },
+        {
+          "source": "org.springframework.test.context.DynamicPropertyRegistry",
+          "specifiers": [
+            "DynamicPropertyRegistry"
+          ]
+        },
+        {
+          "source": "org.springframework.test.context.DynamicPropertySource",
+          "specifiers": [
+            "DynamicPropertySource"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/MealiePropertiesTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/MealiePropertiesTest.java",
+      "contentHash": "8585c9de071296098db5e04b21469cd673a449514034f34d2293344f15bf0814",
+      "functions": [
+        {
+          "name": "defaultAnthropicUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "anthropicUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "defaultAnthropicModel",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "defaultAnthropicMaxTokens",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "baseUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "token",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "anthropicApiKey",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "anthropicModel",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "anthropicMaxTokens",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "ytDlpPath",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "ytDlpTimeoutSeconds",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "anthropicTimeoutSeconds",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "frameAndVisionProperties",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 27
+        },
+        {
+          "name": "imageSettings",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 18
+        }
+      ],
+      "classes": [
+        {
+          "name": "MealiePropertiesTest",
+          "methods": [
+            "defaultAnthropicUrl",
+            "anthropicUrl",
+            "defaultAnthropicModel",
+            "defaultAnthropicMaxTokens",
+            "baseUrl",
+            "token",
+            "anthropicApiKey",
+            "anthropicModel",
+            "anthropicMaxTokens",
+            "ytDlpPath",
+            "ytDlpTimeoutSeconds",
+            "anthropicTimeoutSeconds",
+            "frameAndVisionProperties",
+            "imageSettings"
+          ],
+          "properties": [],
+          "exported": false,
+          "lineCount": 143
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 151,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/MealieServiceTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/MealieServiceTest.java",
+      "contentHash": "8f308359a3448d65ac1fdaf12f51ada8b620be38a4d4b17609508e67453f2678",
+      "functions": [
+        {
+          "name": "setUp",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "tearDown",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "importFromUrlSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "importFromUrlNon2xx",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "stubEmptySearch",
+          "params": [
+            "name"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "stubGetRecipe",
+          "params": [
+            "tempSlug"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "stubPatch",
+          "params": [
+            "tempSlug",
+            "realSlug"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "saveRecipeSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "saveRecipePostUsesTempName",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "saveRecipePatchBodyIncludesRealName",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "saveRecipePatchBodyIncludesId",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "saveRecipePatchBodyExcludesSlug",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "saveRecipeRenamesWhenNameTaken",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 29
+        },
+        {
+          "name": "saveRecipeKeepsNameWhenOnlySimilar",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "saveRecipeCreateNon2xx",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "saveRecipePatchNon2xx",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "saveRecipeFallsBackToToSlug",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "saveRecipeFallsBackToToSlugWhenBlank",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "saveRecipeFetchIdFails",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "saveRecipeMissingName",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "saveRecipeBlankName",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "saveRecipeRewritesStepUuids",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "existingNamesSearchError",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "existingNamesOddItems",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "existingNamesBadJson",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "uniqueName",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "saveRecipeNonStringName",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "fetchRecipeIdNonStringId",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "buildPatchBodyStripsProblematicFields",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "buildPatchBodySkipsNonMapSteps",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "buildPatchBodyIncludesId",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "buildPatchBodyNullId",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "uploadRecipeImageSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "uploadRecipeImageNon2xx",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "toSlugBasic",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "toSlugStripsEdgeHyphens",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        }
+      ],
+      "classes": [
+        {
+          "name": "MealieServiceTest",
+          "methods": [
+            "setUp",
+            "tearDown",
+            "importFromUrlSuccess",
+            "importFromUrlNon2xx",
+            "stubEmptySearch",
+            "stubGetRecipe",
+            "stubPatch",
+            "saveRecipeSuccess",
+            "saveRecipePostUsesTempName",
+            "saveRecipePatchBodyIncludesRealName",
+            "saveRecipePatchBodyIncludesId",
+            "saveRecipePatchBodyExcludesSlug",
+            "saveRecipeRenamesWhenNameTaken",
+            "saveRecipeKeepsNameWhenOnlySimilar",
+            "saveRecipeCreateNon2xx",
+            "saveRecipePatchNon2xx",
+            "saveRecipeFallsBackToToSlug",
+            "saveRecipeFallsBackToToSlugWhenBlank",
+            "saveRecipeFetchIdFails",
+            "saveRecipeMissingName",
+            "saveRecipeBlankName",
+            "saveRecipeRewritesStepUuids",
+            "existingNamesSearchError",
+            "existingNamesOddItems",
+            "existingNamesBadJson",
+            "uniqueName",
+            "saveRecipeNonStringName",
+            "fetchRecipeIdNonStringId",
+            "buildPatchBodyStripsProblematicFields",
+            "buildPatchBodySkipsNonMapSteps",
+            "buildPatchBodyIncludesId",
+            "buildPatchBodyNullId",
+            "uploadRecipeImageSuccess",
+            "uploadRecipeImageNon2xx",
+            "toSlugBasic",
+            "toSlugStripsEdgeHyphens"
+          ],
+          "properties": [
+            "RECIPE_UUID",
+            "wireMock",
+            "service"
+          ],
+          "exported": false,
+          "lineCount": 501
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.github.tomakehurst.wiremock.client.WireMock",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.lantz.mealiehelper.TestNet.LOOPBACK",
+          "specifiers": [
+            "LOOPBACK"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.WireMockServer",
+          "specifiers": [
+            "WireMockServer"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.core.WireMockConfiguration",
+          "specifiers": [
+            "WireMockConfiguration"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.AfterEach",
+          "specifiers": [
+            "AfterEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.BeforeEach",
+          "specifiers": [
+            "BeforeEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 516,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/RecipeAnthropicServiceTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/RecipeAnthropicServiceTest.java",
+      "contentHash": "0e97722a81b2ceac1b7ce92ea6e097b7f68fff6ac508f72990f6be8d4d896e4d",
+      "functions": [
+        {
+          "name": "setUp",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "tearDown",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "generateRecipeJsonSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "generateRecipeJsonNon200",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "generateRecipeJsonEmptyContent",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "generateRecipeJsonNullContent",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "generateRecipeJsonNoTextBlock",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "generateRecipeJsonStripsMarkdownFences",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "extractJsonFences",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "extractJsonPlain",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "extractJsonFromProse",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "extractJsonMalformedFence",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "extractJsonNoBraces",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "extractJsonFenceNoNewline",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "httpErrorPrefix",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "timeoutAndMalformed",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 16
+        }
+      ],
+      "classes": [
+        {
+          "name": "RecipeAnthropicServiceTest",
+          "methods": [
+            "setUp",
+            "tearDown",
+            "generateRecipeJsonSuccess",
+            "generateRecipeJsonNon200",
+            "generateRecipeJsonEmptyContent",
+            "generateRecipeJsonNullContent",
+            "generateRecipeJsonNoTextBlock",
+            "generateRecipeJsonStripsMarkdownFences",
+            "extractJsonFences",
+            "extractJsonPlain",
+            "extractJsonFromProse",
+            "extractJsonMalformedFence",
+            "extractJsonNoBraces",
+            "extractJsonFenceNoNewline",
+            "httpErrorPrefix",
+            "timeoutAndMalformed"
+          ],
+          "properties": [
+            "wireMock",
+            "service"
+          ],
+          "exported": false,
+          "lineCount": 179
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.github.tomakehurst.wiremock.client.WireMock",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.lantz.mealiehelper.TestNet.LOOPBACK",
+          "specifiers": [
+            "LOOPBACK"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.WireMockServer",
+          "specifiers": [
+            "WireMockServer"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.core.WireMockConfiguration",
+          "specifiers": [
+            "WireMockConfiguration"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.AfterEach",
+          "specifiers": [
+            "AfterEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.BeforeEach",
+          "specifiers": [
+            "BeforeEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 194,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/RecipeControllerTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/RecipeControllerTest.java",
+      "contentHash": "626f508c5d60ecbffe6bcd90f3d5ffbd41ff188e95dd728514c18d7235e61d1c",
+      "functions": [
+        {
+          "name": "setUp",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "generateNullPrompt",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "generateBlankPrompt",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "generateSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "generateException",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "importUrlNullUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "importUrlBlankUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "importUrlSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "importUrlException",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "saveSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "saveException",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "jobResult",
+          "params": [
+            "submitted"
+          ],
+          "returnType": "Map<String, Object>",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "transcribeEmptyFile",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "transcribeUnreadableFile",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "transcribeNothingFound",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "transcribeSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "transcribeOnScreenOnly",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "transcribeWhisperException",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "media",
+          "params": [
+            "caption"
+          ],
+          "returnType": "VideoDownloadService.DownloadedMedia",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "transcribeUrlNullUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "transcribeUrlBlankUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "transcribeUrlInvalidUrl",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "transcribeUrlSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "transcribeUrlCaptionOnly",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "transcribeUrlOnScreenOnly",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "transcribeUrlNonObject",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "transcribeUrlNothingToUse",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "transcribeUrlDownloadFailure",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "buildVideoPromptSections",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "jobRunning",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 25
+        },
+        {
+          "name": "jobUnknown",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "generateImageNullSlug",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "generateImageBlankSlug",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "generateImageException",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "buildImagePromptWithDescription",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "buildImagePromptNullName",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "buildImagePromptBlankName",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "buildImagePromptBlankDescription",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "generateImageSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "RecipeControllerTest",
+          "methods": [
+            "setUp",
+            "generateNullPrompt",
+            "generateBlankPrompt",
+            "generateSuccess",
+            "generateException",
+            "importUrlNullUrl",
+            "importUrlBlankUrl",
+            "importUrlSuccess",
+            "importUrlException",
+            "saveSuccess",
+            "saveException",
+            "jobResult",
+            "transcribeEmptyFile",
+            "transcribeUnreadableFile",
+            "transcribeNothingFound",
+            "transcribeSuccess",
+            "transcribeOnScreenOnly",
+            "transcribeWhisperException",
+            "media",
+            "transcribeUrlNullUrl",
+            "transcribeUrlBlankUrl",
+            "transcribeUrlInvalidUrl",
+            "transcribeUrlSuccess",
+            "transcribeUrlCaptionOnly",
+            "transcribeUrlOnScreenOnly",
+            "transcribeUrlNonObject",
+            "transcribeUrlNothingToUse",
+            "transcribeUrlDownloadFailure",
+            "buildVideoPromptSections",
+            "jobRunning",
+            "jobUnknown",
+            "generateImageNullSlug",
+            "generateImageBlankSlug",
+            "generateImageException",
+            "buildImagePromptWithDescription",
+            "buildImagePromptNullName",
+            "buildImagePromptBlankName",
+            "buildImagePromptBlankDescription",
+            "generateImageSuccess"
+          ],
+          "properties": [
+            "anthropicService",
+            "mealieService",
+            "imageService",
+            "whisperService",
+            "videoDownloadService",
+            "frameService",
+            "controller"
+          ],
+          "exported": false,
+          "lineCount": 434
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "org.mockito.Mockito",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.BeforeEach",
+          "specifiers": [
+            "BeforeEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.extension.ExtendWith",
+          "specifiers": [
+            "ExtendWith"
+          ]
+        },
+        {
+          "source": "org.mockito.Mock",
+          "specifiers": [
+            "Mock"
+          ]
+        },
+        {
+          "source": "org.mockito.junit.jupiter.MockitoExtension",
+          "specifiers": [
+            "MockitoExtension"
+          ]
+        },
+        {
+          "source": "org.springframework.http.HttpStatus",
+          "specifiers": [
+            "HttpStatus"
+          ]
+        },
+        {
+          "source": "org.springframework.http.ResponseEntity",
+          "specifiers": [
+            "ResponseEntity"
+          ]
+        },
+        {
+          "source": "org.springframework.mock.web.MockMultipartFile",
+          "specifiers": [
+            "MockMultipartFile"
+          ]
+        },
+        {
+          "source": "org.springframework.web.multipart.MultipartFile",
+          "specifiers": [
+            "MultipartFile"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 453,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/RecipeJobServiceTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/RecipeJobServiceTest.java",
+      "contentHash": "64ede1508028cabd4f0f84d933f8046834060a61c0f09436198307811ccee86f",
+      "functions": [
+        {
+          "name": "jobDone",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "jobError",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "jobErrorNoMessage",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "jobRunning",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "unknownJob",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "eviction",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 26
+        }
+      ],
+      "classes": [
+        {
+          "name": "RecipeJobServiceTest",
+          "methods": [
+            "jobDone",
+            "jobError",
+            "jobErrorNoMessage",
+            "jobRunning",
+            "unknownJob",
+            "eviction"
+          ],
+          "properties": [
+            "T0"
+          ],
+          "exported": false,
+          "lineCount": 122
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "java.time.Clock",
+          "specifiers": [
+            "Clock"
+          ]
+        },
+        {
+          "source": "java.time.Duration",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "java.time.Instant",
+          "specifiers": [
+            "Instant"
+          ]
+        },
+        {
+          "source": "java.time.ZoneOffset",
+          "specifiers": [
+            "ZoneOffset"
+          ]
+        },
+        {
+          "source": "java.util.Map",
+          "specifiers": [
+            "Map"
+          ]
+        },
+        {
+          "source": "java.util.concurrent.CountDownLatch",
+          "specifiers": [
+            "CountDownLatch"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 136,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/TestNet.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/TestNet.java",
+      "contentHash": "6059fefff6fbfed72f7af8baf9088a6c42787ef1d22fb334fef24b671cb61940",
+      "functions": [
+        {
+          "name": "TestNet",
+          "params": [],
+          "exported": true,
+          "lineCount": 1
+        }
+      ],
+      "classes": [
+        {
+          "name": "TestNet",
+          "methods": [
+            "TestNet"
+          ],
+          "properties": [
+            "LOOPBACK"
+          ],
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "LOOPBACK",
+        "TestNet"
+      ],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/VideoDownloadServiceTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/VideoDownloadServiceTest.java",
+      "contentHash": "cb887acc2511972873f9602a1e45df4c1053775b1738112bbb7f2e515b678f20",
+      "functions": [
+        {
+          "name": "setUp",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "fakeYtDlp",
+          "params": [
+            "body"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "downloadSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "downloadWithoutInfoJson",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "downloadFailure",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "downloadFailureLongOutput",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "downloadNoMedia",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "downloadNoLog",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "downloadTimeout",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "validateUrlAccepts",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "validateUrlRejects",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        }
+      ],
+      "classes": [
+        {
+          "name": "VideoDownloadServiceTest",
+          "methods": [
+            "setUp",
+            "fakeYtDlp",
+            "downloadSuccess",
+            "downloadWithoutInfoJson",
+            "downloadFailure",
+            "downloadFailureLongOutput",
+            "downloadNoMedia",
+            "downloadNoLog",
+            "downloadTimeout",
+            "validateUrlAccepts",
+            "validateUrlRejects"
+          ],
+          "properties": [
+            "URL",
+            "scripts",
+            "props",
+            "service"
+          ],
+          "exported": false,
+          "lineCount": 122
+        }
+      ],
+      "imports": [
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "java.nio.file.Files",
+          "specifiers": [
+            "Files"
+          ]
+        },
+        {
+          "source": "java.nio.file.Path",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "java.nio.file.attribute.PosixFilePermissions",
+          "specifiers": [
+            "PosixFilePermissions"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.BeforeEach",
+          "specifiers": [
+            "BeforeEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.io.TempDir",
+          "specifiers": [
+            "TempDir"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 136,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/VideoFrameServiceTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/VideoFrameServiceTest.java",
+      "contentHash": "b2992c70e98ffdd40492e4479e5bd37f2d0528bd48286cbec3e8ed5783975d38",
+      "functions": [
+        {
+          "name": "setUp",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "tearDown",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "fakeFfmpeg",
+          "params": [
+            "probeOutput",
+            "frames"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "stubVision",
+          "params": [
+            "content"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "describeBatches",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "longVideoLowersFps",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "unknownDuration",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "audioOnly",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "blankBatchSkipped",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "visionError",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "missingFfmpeg",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "ffmpegTimeout",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "parseDuration",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "VideoFrameServiceTest",
+          "methods": [
+            "setUp",
+            "tearDown",
+            "fakeFfmpeg",
+            "stubVision",
+            "describeBatches",
+            "longVideoLowersFps",
+            "unknownDuration",
+            "audioOnly",
+            "blankBatchSkipped",
+            "visionError",
+            "missingFfmpeg",
+            "ffmpegTimeout",
+            "parseDuration"
+          ],
+          "properties": [
+            "scripts",
+            "wireMock",
+            "props",
+            "service"
+          ],
+          "exported": false,
+          "lineCount": 160
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.github.tomakehurst.wiremock.client.WireMock",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.lantz.mealiehelper.TestNet.LOOPBACK",
+          "specifiers": [
+            "LOOPBACK"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.fasterxml.jackson.databind.ObjectMapper",
+          "specifiers": [
+            "ObjectMapper"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.WireMockServer",
+          "specifiers": [
+            "WireMockServer"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.core.WireMockConfiguration",
+          "specifiers": [
+            "WireMockConfiguration"
+          ]
+        },
+        {
+          "source": "java.nio.file.Files",
+          "specifiers": [
+            "Files"
+          ]
+        },
+        {
+          "source": "java.nio.file.Path",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "java.nio.file.attribute.PosixFilePermissions",
+          "specifiers": [
+            "PosixFilePermissions"
+          ]
+        },
+        {
+          "source": "java.util.List",
+          "specifiers": [
+            "List"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.AfterEach",
+          "specifiers": [
+            "AfterEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.BeforeEach",
+          "specifiers": [
+            "BeforeEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.io.TempDir",
+          "specifiers": [
+            "TempDir"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 180,
+      "hasStructuralAnalysis": true
+    },
+    "src/test/java/com/lantz/mealiehelper/WhisperServiceTest.java": {
+      "filePath": "src/test/java/com/lantz/mealiehelper/WhisperServiceTest.java",
+      "contentHash": "7dbde3228097484a7c909cf236ccdeee71a85d26ac955e47c8da3cdb83ef19d5",
+      "functions": [
+        {
+          "name": "setUp",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "tearDown",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "transcribeSuccess",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "transcribeNon2xx",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "filenamesCannotBreakTheMultipartHeader",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "WhisperServiceTest",
+          "methods": [
+            "setUp",
+            "tearDown",
+            "transcribeSuccess",
+            "transcribeNon2xx",
+            "filenamesCannotBreakTheMultipartHeader"
+          ],
+          "properties": [
+            "wireMock",
+            "service"
+          ],
+          "exported": false,
+          "lineCount": 55
+        }
+      ],
+      "imports": [
+        {
+          "source": "com.github.tomakehurst.wiremock.client.WireMock",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.lantz.mealiehelper.TestNet.LOOPBACK",
+          "specifiers": [
+            "LOOPBACK"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Assertions",
+          "specifiers": [
+            "*"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.WireMockServer",
+          "specifiers": [
+            "WireMockServer"
+          ]
+        },
+        {
+          "source": "com.github.tomakehurst.wiremock.core.WireMockConfiguration",
+          "specifiers": [
+            "WireMockConfiguration"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.AfterEach",
+          "specifiers": [
+            "AfterEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.BeforeEach",
+          "specifiers": [
+            "BeforeEach"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.DisplayName",
+          "specifiers": [
+            "DisplayName"
+          ]
+        },
+        {
+          "source": "org.junit.jupiter.api.Test",
+          "specifiers": [
+            "Test"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 69,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

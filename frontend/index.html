@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipe Helper</title>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🍽️</div>
+  <div>
+    <div class="header-title">Recipe Helper</div>
+    <div class="header-sub">Save recipes to your Mealie cookbook</div>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- ── Start panel ── -->
+  <div id="panel-idle">
+    <div id="error-box" class="error-box hidden"></div>
+
+    <div class="tab-group">
+      <button class="tab active" id="tab-video">🎥 From a video</button>
+      <button class="tab"        id="tab-url"  >🌐 From a website</button>
+      <button class="tab"        id="tab-ai"   >✨ Describe one</button>
+    </div>
+
+    <!-- From a video -->
+    <div id="mode-video">
+      <label class="field-label" for="video-url-input">Paste the video's link</label>
+      <input
+        type="url" id="video-url-input" inputmode="url"
+        autocapitalize="off" autocorrect="off" spellcheck="false"
+        placeholder="Paste a Facebook or Instagram link"
+      />
+      <div class="or">— or —</div>
+      <label class="file-pick" id="file-pick">
+        <span id="file-pick-label">📁 Choose a video from this device</span>
+        <input type="file" id="video-input" accept="video/*" />
+      </label>
+      <div class="hint">
+        This takes about 2 minutes. It's fine to lock your phone or switch apps.
+        When you come back to this page it will pick up where it left off.
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-transcribe">Get the recipe</button>
+      </div>
+    </div>
+
+    <!-- From a website -->
+    <div id="mode-url" class="hidden">
+      <label class="field-label" for="url-input">Paste the recipe page's link</label>
+      <input
+        type="url" id="url-input" inputmode="url"
+        autocapitalize="off" autocorrect="off" spellcheck="false"
+        placeholder="https://www.allrecipes.com/…"
+      />
+      <div class="hint">
+        Works with most recipe websites. The recipe goes straight into your cookbook.
+        For a video post (Facebook, Instagram, TikTok), use “From a video” instead.
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-import">Save to my cookbook</button>
+      </div>
+    </div>
+
+    <!-- Describe one -->
+    <div id="mode-ai" class="hidden">
+      <label class="field-label" for="prompt-input">Describe the recipe you want</label>
+      <textarea
+        id="prompt-input"
+        placeholder="e.g. An easy chicken and rice casserole for 4, ready in 45 minutes"
+      ></textarea>
+      <div class="btn-row">
+        <button class="btn" id="btn-generate">Create recipe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Working panels ── -->
+  <div id="panel-generating" class="spinner hidden">
+    <div class="spinner-icon">🧑‍🍳</div>
+    <div>Writing your recipe…</div>
+    <div class="spinner-sub">This usually takes under a minute.</div>
+  </div>
+
+  <div id="panel-importing" class="spinner hidden">
+    <div class="spinner-icon">🌐</div>
+    <div>Reading the recipe page…</div>
+    <div class="spinner-sub">This usually takes a few seconds.</div>
+  </div>
+
+  <div id="panel-transcribing" class="spinner hidden">
+    <div class="spinner-icon">🎥</div>
+    <div>Watching the video and writing the recipe…</div>
+    <div class="spinner-sub">
+      About 2 minutes. You can lock your phone. Come back to this page and it will carry on.
+    </div>
+    <div class="elapsed" id="transcribing-elapsed"></div>
+  </div>
+
+  <!-- ── Review panel ── -->
+  <div id="panel-review" class="hidden">
+    <div id="review-error" class="error-box hidden"></div>
+
+    <div class="card">
+      <div class="source hidden" id="rv-source"></div>
+      <div class="field">
+        <label class="field-label" for="rv-name">Recipe name</label>
+        <textarea id="rv-name" class="name-input" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" for="rv-desc">Description</label>
+        <textarea id="rv-desc" class="desc-input"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" for="rv-yield">Makes</label>
+        <input type="text" id="rv-yield" placeholder="e.g. 4 servings" />
+        <div class="chips" id="rv-chips"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Ingredients</div>
+      <div id="rv-ingredients"></div>
+      <button class="add" id="btn-add-ingredient">+ Add an ingredient</button>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Steps</div>
+      <div id="rv-steps"></div>
+      <button class="add" id="btn-add-step">+ Add a step</button>
+    </div>
+
+    <div class="card hidden" id="rv-notes-card">
+      <div class="field-label">Tips</div>
+      <div id="rv-notes"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-outline" id="btn-reset-review">Start over</button>
+      <button class="btn-green"   id="btn-save"        >✓ Save to my cookbook</button>
+    </div>
+
+    <div class="advanced-toggle">
+      <button class="btn-link" id="btn-advanced">Advanced ▾</button>
+    </div>
+    <div id="advanced" class="hidden">
+      <textarea class="code-textarea" id="json-editor" spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <!-- ── Saved panel ── -->
+  <div id="panel-saved" class="success-box hidden">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Saved!</div>
+    <div class="success-sub" id="saved-sub"></div>
+    <div class="success-actions">
+      <a id="saved-link" class="success-link hidden" target="_blank" rel="noreferrer">Open in Mealie</a>
+      <button id="btn-gen-image" class="btn secondary hidden">🎨 Add a picture</button>
+      <button class="btn-outline" id="btn-add-another">Add another</button>
+    </div>
+    <div id="image-error" class="error-box hidden" style="margin:20px 0 0"></div>
+  </div>
+
+</div><!-- /.body -->
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
