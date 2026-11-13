@@ -1,11 +1,11 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "",
-  "generatedAt": "2026-11-09T21:01:42.558Z",
+  "gitCommitHash": "553b30d3d0f7d9a162b6d0ba53fd925d5205a8f2",
+  "generatedAt": "2026-11-13T19:39:51.335Z",
   "files": {
     "README.md": {
       "filePath": "README.md",
-      "contentHash": "259ee5352fe613ad9903b56fe6537089f8ec68246a3abe6d6b57321d3cfa2ba3",
+      "contentHash": "6b273b969624c97250859106a243707176011fb03751d5a0cf7d5688d1b89edd",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -15,7 +15,7 @@
     },
     "build.gradle": {
       "filePath": "build.gradle",
-      "contentHash": "b9610d2ad41c8c1d3820c94c519e2786356af32369f6ab7dff0baa419cbcdbc3",
+      "contentHash": "35e751fc36341317bd45263cd0b02604fd4b5107b47ec4be02007a2beafd244b",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -25,7 +25,7 @@
     },
     "deploy.sh": {
       "filePath": "deploy.sh",
-      "contentHash": "a81a20c69058f3c93ea58105bb2cf3025a71480a8c036ac8c55ec00da8e36ba7",
+      "contentHash": "57ceb06a66d0542987297b2262e0dac671655a2c03886d028b8510fba1da33f7",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -35,7 +35,7 @@
     },
     "deploy/com.lantz.mealie-helper.plist": {
       "filePath": "deploy/com.lantz.mealie-helper.plist",
-      "contentHash": "51d36a4c7c25ed299018cbcddbc24f327ba5de4ef3567a5a6fe2df2a5245f12c",
+      "contentHash": "bce00f0fb45ca2497b92ad320550e60fc2f82a0f78c166b87b28378c6d79e2a2",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -665,7 +665,7 @@
     },
     "gradlew": {
       "filePath": "gradlew",
-      "contentHash": "fb68debc1b1acf8ec55dc0d5e5495e1dedd0bd6b61f304bee61613eeb2bd9b92",
+      "contentHash": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -675,12 +675,12 @@
     },
     "gradlew.bat": {
       "filePath": "gradlew.bat",
-      "contentHash": "9ca26d733ada3a45f27b2151288f54e75c9f95b287d1f82ef942ec5cc2d4f006",
+      "contentHash": "f17917f8dbe61182b149273ee78090fec1197442c3f38276af907bfa5190db16",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 94,
+      "totalLines": 113,
       "hasStructuralAnalysis": false
     },
     "restart.sh": {
@@ -695,7 +695,7 @@
     },
     "run.sh": {
       "filePath": "run.sh",
-      "contentHash": "a501856601e280797131aaa69c5e037fe362405307a2cfd97909abc58cd476f5",
+      "contentHash": "bfe997ed221c1968b854bfebac2b0141e6527c33754c8f71bdd3852f23283e73",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -2971,7 +2971,7 @@
     },
     "src/main/resources/application.properties": {
       "filePath": "src/main/resources/application.properties",
-      "contentHash": "24e0f553cd46e85ebd53bcec1e3a5c33f1c9a16fdb4b876a5b5180ab0b0bcd1c",
+      "contentHash": "8608cf08e622931a0a6de4aa419296b37ccc44964a9c60f348d700faa8bba0e1",
       "functions": [],
       "classes": [],
       "imports": [],
