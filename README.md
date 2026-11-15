@@ -26,7 +26,7 @@ the backend, so the router needs no CORS entry for it.
 
 ```bash
 cd ~/git/ai/cluster-build && ./check-all.sh mealie-helper   # Spotless, PMD, tests, 95% JaCoCo + Vitest gates
-./gradlew :mealie-helper:bootJar                         # jar with the page in it (needs node/npm)
+./gradlew :mealie-helper:bootJar                         # jar with the page in it (Gradle downloads a pinned Node)
 ~/git/ai/mealie-helper/run.sh                               # foreground; logs in ./logs/mealie-helper.log
 ```
 
