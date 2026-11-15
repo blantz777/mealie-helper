@@ -31,8 +31,9 @@ cd ~/git/ai/cluster-build && ./check-all.sh mealie-helper   # Spotless, PMD, tes
 ```
 
 It depends on `com.lantz:cloud-chat` (`~/git/ai/cloud-chat`), so build it through `cluster-build`
-(or `./gradlew publishLibraries` there first to build this repo on its own; `-PskipFrontend`
-builds without node).
+(built on its own, it resolves the cloud-chat snapshot from the Forgejo Maven registry, with
+`forgejoMavenUser`/`forgejoMavenToken` in `~/.gradle/gradle.properties`; `-PskipFrontend` builds
+without node).
 
 On defiant it runs as the launchd system daemon `deploy/com.lantz.mealie-helper.plist` (as brian,
 for LAN access; install steps are in its header). `deploy.sh` checks, builds, copies the jar and

@@ -8,7 +8,6 @@ group   = 'com.lantz'
 version = '1.0.0'
 
 repositories {
-    mavenLocal()    // com.lantz:cloud-chat when built on its own (cluster-build substitutes source)
     mavenCentral()
 }
 
@@ -23,7 +22,7 @@ configurations.all {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'com.lantz:cloud-chat:1.0.0'    // router calls: Anthropic Messages + OpenAI vision
+    implementation 'com.lantz:cloud-chat:1.0.1-SNAPSHOT'    // router calls: Anthropic Messages + OpenAI vision
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'com.github.tomakehurst:wiremock-standalone:3.0.1'
 }
