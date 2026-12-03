@@ -79,8 +79,8 @@ public class VideoFrameService {
    */
   public String describe(byte[] video, String filename) {
     try {
-      List<byte[]> frames = extractFrames(video, filename);
-      return frames.isEmpty() ? "" : readFrames(frames);
+      // No frames (audio-only input) means readFrames makes no vision call and returns "".
+      return readFrames(extractFrames(video, filename));
     } catch (Exception e) {
       log.warn("VideoFrameService.describe: skipping on-screen text — {}", e.getMessage());
       return "";

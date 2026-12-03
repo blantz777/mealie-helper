@@ -512,4 +512,162 @@ class MealieServiceTest {
   void toSlugStripsEdgeHyphens() {
     assertEquals("pasta", MealieService.toSlug("  pasta  "));
   }
+
+  // ── status boundaries and response handling ────────────────────────────────
+
+  @Test
+  @DisplayName("importFromUrl treats a 300 response as an error")
+  void importFromUrlStatus300() {
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes/create/url"))
+            .willReturn(aResponse().withStatus(300).withBody("\"x\"")));
+
+    Exception e =
+        assertThrows(RuntimeException.class, () -> service.importFromUrl("https://example.com/r"));
+    assertEquals("Mealie API error (300): \"x\"", e.getMessage());
+  }
+
+  @Test
+  @DisplayName("saveRecipe create step reports Mealie's status; 300 counts as an error")
+  void saveRecipeCreateErrorMessage() {
+    stubEmptySearch("Pasta");
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes"))
+            .willReturn(aResponse().withStatus(500).withBody("server error")));
+    Exception e =
+        assertThrows(RuntimeException.class, () -> service.saveRecipe("{\"name\":\"Pasta\"}"));
+    assertEquals("Mealie API error (500): server error", e.getMessage());
+
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes"))
+            .willReturn(aResponse().withStatus(300).withBody("\"tmp-x\"")));
+    e = assertThrows(RuntimeException.class, () -> service.saveRecipe("{\"name\":\"Pasta\"}"));
+    assertEquals("Mealie API error (300): \"tmp-x\"", e.getMessage());
+    wireMock.verify(0, patchRequestedFor(anyUrl()));
+  }
+
+  @Test
+  @DisplayName("saveRecipe PATCH step treats 300 as an error and deletes the stub")
+  void saveRecipePatchStatus300() {
+    stubEmptySearch("Pasta");
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes"))
+            .willReturn(aResponse().withStatus(201).withBody("\"tmp-30-pasta\"")));
+    stubGetRecipe("tmp-30-pasta");
+    wireMock.stubFor(
+        patch(urlEqualTo("/api/recipes/tmp-30-pasta"))
+            .willReturn(aResponse().withStatus(300).withBody("{\"slug\":\"pasta\"}")));
+    wireMock.stubFor(
+        delete(urlEqualTo("/api/recipes/tmp-30-pasta")).willReturn(aResponse().withStatus(200)));
+
+    Exception e =
+        assertThrows(RuntimeException.class, () -> service.saveRecipe("{\"name\":\"Pasta\"}"));
+    assertEquals("Mealie PATCH error (300): {\"slug\":\"pasta\"}", e.getMessage());
+    wireMock.verify(deleteRequestedFor(urlEqualTo("/api/recipes/tmp-30-pasta")));
+  }
+
+  @Test
+  @DisplayName("saveRecipe returns the slug Mealie assigned, not one derived from the name")
+  void saveRecipeUsesMealieSlug() throws Exception {
+    stubEmptySearch("Pasta");
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes"))
+            .willReturn(aResponse().withStatus(201).withBody("\"tmp-31-pasta\"")));
+    stubGetRecipe("tmp-31-pasta");
+    stubPatch("tmp-31-pasta", "pasta-from-mealie");
+
+    MealieService.SavedRecipe saved = service.saveRecipe("{\"name\":\"Pasta\"}");
+
+    assertEquals(new MealieService.SavedRecipe("pasta-from-mealie", "Pasta"), saved);
+  }
+
+  @Test
+  @DisplayName("saveRecipe omits the id when fetching the stub answers 300 or 404")
+  void fetchRecipeIdNon2xxWithBody() throws Exception {
+    for (int status : new int[] {300, 404}) {
+      wireMock.resetAll();
+      stubEmptySearch("Pasta");
+      wireMock.stubFor(
+          post(urlEqualTo("/api/recipes"))
+              .willReturn(aResponse().withStatus(201).withBody("\"tmp-32-pasta\"")));
+      wireMock.stubFor(
+          get(urlEqualTo("/api/recipes/tmp-32-pasta"))
+              .willReturn(
+                  aResponse().withStatus(status).withBody("{\"id\":\"" + RECIPE_UUID + "\"}")));
+      stubPatch("tmp-32-pasta", "pasta");
+
+      service.saveRecipe("{\"name\":\"Pasta\"}");
+
+      wireMock.verify(
+          patchRequestedFor(urlEqualTo("/api/recipes/tmp-32-pasta"))
+              .withRequestBody(notMatching(".*\"id\".*")));
+    }
+  }
+
+  @Test
+  @DisplayName("existingNames ignores a non-2xx answer even when it carries items")
+  void existingNamesNon2xxWithItems() {
+    for (int status : new int[] {300, 500}) {
+      wireMock.stubFor(
+          get(urlPathEqualTo("/api/recipes"))
+              .willReturn(
+                  aResponse().withStatus(status).withBody("{\"items\":[{\"name\":\"Pasta\"}]}")));
+      assertTrue(service.existingNames("Pasta").isEmpty(), "status " + status);
+    }
+  }
+
+  @Test
+  @DisplayName("existingNames skips odd items but keeps the names after them")
+  void existingNamesSkipsOddItems() {
+    wireMock.stubFor(
+        get(urlPathEqualTo("/api/recipes"))
+            .withQueryParam("search", equalTo("Pasta"))
+            .withQueryParam("perPage", equalTo("100"))
+            .withHeader("Authorization", equalTo("Bearer test-token"))
+            .willReturn(
+                aResponse()
+                    .withStatus(200)
+                    .withBody("{\"items\":[\"not-a-map\",{\"name\":42},{\"name\":\" Pasta \"}]}")));
+
+    assertEquals(java.util.Set.of("pasta"), service.existingNames("Pasta"));
+  }
+
+  @Test
+  @DisplayName("uploadRecipeImage sends the exact multipart body; 300 counts as an error")
+  void uploadRecipeImageBody() throws Exception {
+    wireMock.stubFor(
+        put(urlEqualTo("/api/recipes/pasta/image")).willReturn(aResponse().withStatus(200)));
+
+    service.uploadRecipeImage("pasta", new byte[] {'P', 'N', 'G'});
+
+    var request = wireMock.findAll(putRequestedFor(urlEqualTo("/api/recipes/pasta/image"))).get(0);
+    assertEquals("Bearer test-token", request.getHeader("Authorization"));
+    String boundary = request.getHeader("Content-Type").replaceFirst(".*boundary=", "");
+    String expected =
+        "--"
+            + boundary
+            + "\r\n"
+            + "Content-Disposition: form-data; name=\"image\"; filename=\"recipe.png\"\r\n"
+            + "Content-Type: image/png\r\n"
+            + "\r\n"
+            + "PNG\r\n"
+            + "--"
+            + boundary
+            + "\r\n"
+            + "Content-Disposition: form-data; name=\"extension\"\r\n"
+            + "\r\n"
+            + "png\r\n"
+            + "--"
+            + boundary
+            + "--\r\n";
+    assertEquals(expected, request.getBodyAsString());
+
+    wireMock.stubFor(
+        put(urlEqualTo("/api/recipes/pasta/image"))
+            .willReturn(aResponse().withStatus(300).withBody("moved")));
+    Exception e =
+        assertThrows(
+            RuntimeException.class, () -> service.uploadRecipeImage("pasta", new byte[] {1}));
+    assertEquals("Mealie image upload error (300): moved", e.getMessage());
+  }
 }

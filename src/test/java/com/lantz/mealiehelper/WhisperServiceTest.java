@@ -55,6 +55,40 @@ class WhisperServiceTest {
         RuntimeException.class, () -> service.transcribe(new byte[] {1, 2, 3}, "video.mp4"));
   }
 
+  @Test
+  @DisplayName("transcribe sends the exact multipart body with the file's name")
+  void transcribeBody() throws Exception {
+    wireMock.stubFor(post(urlPathEqualTo("/asr")).willReturn(aResponse().withStatus(200)));
+
+    service.transcribe(new byte[] {'A', 'V'}, "clip.mp4");
+
+    var request = wireMock.findAll(postRequestedFor(urlPathEqualTo("/asr"))).get(0);
+    String boundary = request.getHeader("Content-Type").replaceFirst(".*boundary=", "");
+    assertEquals(
+        "--"
+            + boundary
+            + "\r\n"
+            + "Content-Disposition: form-data; name=\"audio_file\"; filename=\"clip.mp4\"\r\n"
+            + "Content-Type: application/octet-stream\r\n"
+            + "\r\n"
+            + "AV\r\n"
+            + "--"
+            + boundary
+            + "--\r\n",
+        request.getBodyAsString());
+  }
+
+  @Test
+  @DisplayName("transcribe treats a 300 response as an error")
+  void transcribeStatus300() {
+    wireMock.stubFor(
+        post(urlPathEqualTo("/asr")).willReturn(aResponse().withStatus(300).withBody("moved")));
+
+    Exception e =
+        assertThrows(RuntimeException.class, () -> service.transcribe(new byte[] {1}, "v.mp4"));
+    assertEquals("Whisper API error (300): moved", e.getMessage());
+  }
+
   @org.junit.jupiter.api.Test
   void filenamesCannotBreakTheMultipartHeader() {
     org.assertj.core.api.Assertions.assertThat(WhisperService.safeFilename("a\"b\\c\r\nd.mp3"))

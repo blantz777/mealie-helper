@@ -165,6 +165,30 @@ class RecipeAnthropicServiceTest {
   }
 
   @Test
+  @DisplayName("extractJson strips a fence even when its content has no braces")
+  void extractJsonFenceWithoutBraces() {
+    assertEquals("hello", RecipeAnthropicService.extractJson("```text\nhello\n```"));
+    // Only a leading fence is stripped.
+    assertEquals("abc\nxyz```", RecipeAnthropicService.extractJson("abc\nxyz```"));
+    // A fence that never closes is left alone.
+    assertEquals("```\nhello", RecipeAnthropicService.extractJson("```\nhello"));
+  }
+
+  @Test
+  @DisplayName("extractJson cuts trailing text after a leading object")
+  void extractJsonLeadingObject() {
+    assertEquals("{\"a\":1}", RecipeAnthropicService.extractJson("{\"a\":1} trailing words"));
+  }
+
+  @Test
+  @DisplayName("extractJson returns the text when braces are missing or out of order")
+  void extractJsonUnbalancedBraces() {
+    assertEquals("x}y", RecipeAnthropicService.extractJson("x}y"));
+    assertEquals("x{y", RecipeAnthropicService.extractJson("x{y"));
+    assertEquals("}{", RecipeAnthropicService.extractJson("}{"));
+  }
+
+  @Test
   @DisplayName(
       "HTTP error keeps the 'Anthropic API error' prefix FriendlyErrors maps to HELPER_DOWN")
   void httpErrorPrefix() {

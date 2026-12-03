@@ -156,7 +156,7 @@ public class VideoDownloadService {
   private static String tail(Path log) {
     try {
       String out = Files.readString(log, StandardCharsets.UTF_8).strip();
-      return out.length() > 1000 ? out.substring(out.length() - 1000) : out;
+      return out.substring(Math.max(0, out.length() - 1000));
     } catch (IOException e) {
       return "(no output)";
     }

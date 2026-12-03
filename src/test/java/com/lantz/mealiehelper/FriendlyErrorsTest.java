@@ -74,6 +74,14 @@ class FriendlyErrorsTest {
   void fallback() {
     assertEquals(FALLBACK, explain(new RuntimeException("something odd")));
     assertEquals(FALLBACK, explain(new IllegalArgumentException("other")));
+    // "http(s)" only marks a bad link when it comes from URL validation (an IAE).
+    assertEquals(FALLBACK, explain(new RuntimeException("expected an http(s) response")));
+  }
+
+  @Test
+  @DisplayName("an HTTP timeout is too slow whatever its message says")
+  void httpTimeoutWithoutTimedOutMessage() {
+    assertEquals(FriendlyErrors.TOO_SLOW, explain(new HttpTimeoutException("request took 30s")));
   }
 
   @Test

@@ -170,6 +170,52 @@ class VideoFrameServiceTest {
   }
 
   @Test
+  @DisplayName("extractFrames handles a null filename and keeps a bare extension")
+  void extractFramesFilenames() throws Exception {
+    fakeFfmpeg("Duration: 00:00:05.00", 1);
+
+    assertEquals(1, service.extractFrames(new byte[] {1}, null).size());
+    assertTrue(Files.readString(scripts.resolve("args.txt")).contains("input "));
+
+    service.extractFrames(new byte[] {1}, ".mp4");
+    assertTrue(Files.readString(scripts.resolve("args.txt")).contains("input.mp4 "));
+  }
+
+  @Test
+  @DisplayName("unknown duration samples one frame per second even with max-frames 0")
+  void unknownDurationZeroMaxFrames() throws Exception {
+    fakeFfmpeg("no duration here", 0);
+    props.setMaxFrames(0);
+
+    service.extractFrames(new byte[] {1}, "v.mp4");
+
+    String args = Files.readString(scripts.resolve("args.txt"));
+    assertTrue(args.contains("fps=1.0000,"), args);
+  }
+
+  @Test
+  @DisplayName("extractFrames removes its temp directory afterwards")
+  void extractFramesCleansUp() throws Exception {
+    fakeFfmpeg("Duration: 00:00:05.00", 2);
+
+    service.extractFrames(new byte[] {1}, "v.mp4");
+
+    String[] args = Files.readString(scripts.resolve("args.txt")).strip().split(" ");
+    Path dir = Path.of(args[args.length - 1]).getParent();
+    assertFalse(Files.exists(dir), "temp dir left behind: " + dir);
+  }
+
+  @Test
+  @DisplayName("a full last batch makes no extra vision call")
+  void exactBatches() throws Exception {
+    props.setFramesPerBatch(2);
+    stubVision("text");
+
+    assertEquals("Frames 1-2:\ntext", service.readFrames(List.of(new byte[] {1}, new byte[] {2})));
+    wireMock.verify(1, postRequestedFor(urlPathEqualTo("/v1/chat/completions")));
+  }
+
+  @Test
   @DisplayName("parseDurationSeconds reads hours, minutes and fractional seconds")
   void parseDuration() {
     assertEquals(3723.5, VideoFrameService.parseDurationSeconds("Duration: 01:02:03.50, x"));

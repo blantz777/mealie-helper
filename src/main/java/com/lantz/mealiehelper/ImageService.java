@@ -100,9 +100,7 @@ public class ImageService {
               + props.getImageModel()
               + " an image model?");
     }
-    if (data.contains(",")) {
-      data = data.substring(data.indexOf(',') + 1); // a data: URL
-    }
+    data = data.substring(data.indexOf(',') + 1); // drops a data: URL prefix; no comma keeps all
     byte[] png = Base64.getDecoder().decode(data);
     log.info("ImageService: {} drew {} bytes", props.getImageModel(), png.length);
     return png;

@@ -117,6 +117,42 @@ class VideoDownloadServiceTest {
   }
 
   @Test
+  @DisplayName("download removes its temp directory afterwards")
+  void downloadCleansUp() throws Exception {
+    Path record = scripts.resolve("dir.txt");
+    fakeYtDlp(
+        "printf '%s' \"$dir\" > '"
+            + record
+            + "'\n"
+            + "printf 'video' > \"$dir/media.mp4\"\n"
+            + "echo '{}' > \"$dir/media.info.json\"\n");
+
+    service.download(URL);
+
+    Path dir = Path.of(Files.readString(record));
+    assertFalse(Files.exists(dir), "temp dir left behind: " + dir);
+  }
+
+  @Test
+  @DisplayName("download never takes a partial file for the media")
+  void downloadOnlyPartialFile() throws Exception {
+    fakeYtDlp("printf 'x' > \"$dir/media.mp4.part\"\n");
+
+    Exception e = assertThrows(RuntimeException.class, () -> service.download(URL));
+    assertTrue(e.getMessage().contains("no media file"));
+  }
+
+  @Test
+  @DisplayName("download rejects a non-http link before running yt-dlp")
+  void downloadRejectsBadUrl() throws Exception {
+    Path ran = scripts.resolve("ran.txt");
+    fakeYtDlp("touch '" + ran + "'\n");
+
+    assertThrows(IllegalArgumentException.class, () -> service.download("ftp://example.com/v"));
+    assertFalse(Files.exists(ran));
+  }
+
+  @Test
   @DisplayName("validateUrl accepts http and https links")
   void validateUrlAccepts() {
     assertDoesNotThrow(() -> VideoDownloadService.validateUrl("http://example.com/v"));

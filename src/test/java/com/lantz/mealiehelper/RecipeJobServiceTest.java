@@ -132,4 +132,17 @@ class RecipeJobServiceTest {
     assertTrue(service.get(finished).isEmpty());
     assertTrue(service.get(running).isPresent());
   }
+
+  @Test
+  @DisplayName("finished jobs within the retention period are kept")
+  void recentJobsKept() {
+    MutableClock clock = new MutableClock();
+    RecipeJobService service = new RecipeJobService(new DirectExecutorService(), clock);
+    String first = service.submit(() -> "first");
+
+    clock.now = T0.plus(RecipeJobService.RETENTION).minus(Duration.ofSeconds(1));
+    service.submit(() -> "second");
+
+    assertTrue(service.get(first).isPresent());
+  }
 }

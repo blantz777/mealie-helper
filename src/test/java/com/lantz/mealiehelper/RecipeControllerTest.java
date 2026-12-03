@@ -440,6 +440,48 @@ class RecipeControllerTest {
   }
 
   @Test
+  @DisplayName("buildImagePrompt adds no detail sentence for a null or blank description")
+  void buildImagePromptExactWithoutDescription() {
+    String expected =
+        "Stylized food illustration of Pasta. Colorful flat design cookbook art, warm inviting"
+            + " colors, illustrated style, NOT photographic, NOT realistic photo.";
+    assertEquals(expected, RecipeController.buildImagePrompt("Pasta", null));
+    assertEquals(expected, RecipeController.buildImagePrompt("Pasta", " "));
+  }
+
+  @Test
+  @DisplayName("transcribeUrl with blank url says the url is required")
+  void transcribeUrlBlankUrlMessage() {
+    assertEquals(
+        Map.of("error", "url is required"), controller.transcribeUrl(Map.of("url", " ")).getBody());
+  }
+
+  @Test
+  @DisplayName("transcribe job with speech but no on-screen text still generates")
+  void transcribeSpeechOnly() throws Exception {
+    MockMultipartFile file =
+        new MockMultipartFile("file", "video.mp4", "video/mp4", new byte[] {1, 2, 3});
+    when(whisperService.transcribe(any(), anyString())).thenReturn("chop the onion");
+    when(frameService.describe(any(), anyString())).thenReturn(" ");
+    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
+    assertEquals("done", jobResult(controller.transcribe(file)).get("status"));
+  }
+
+  @Test
+  @DisplayName("transcribeUrl job with only speech still generates")
+  void transcribeUrlSpeechOnly() throws Exception {
+    when(videoDownloadService.download(anyString())).thenReturn(media(""));
+    when(whisperService.transcribe(any(), anyString())).thenReturn("chop the onion");
+    when(frameService.describe(any(), anyString())).thenReturn("");
+    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
+
+    Map<String, Object> job =
+        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1")));
+
+    assertEquals("done", job.get("status"));
+  }
+
+  @Test
   @DisplayName("generateImage success uploads the drawn PNG and returns 200")
   void generateImageSuccess() throws Exception {
     byte[] png = {1, 2, 3};
