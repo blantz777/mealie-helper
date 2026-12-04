@@ -20,14 +20,14 @@ public class MealieProperties {
   /** Creates the properties holder; Spring populates its fields via {@code mealie.*} binding. */
   public MealieProperties() {}
 
-  private String baseUrl;
-  private String token;
+  private String baseUrl = "";
+  private String token = "";
   private String anthropicUrl = "http://localhost:8080/v1/messages";
-  private String anthropicApiKey;
+  private String anthropicApiKey = "";
   private String anthropicModel = "brainiac";
   private int anthropicMaxTokens = 2000;
   private long anthropicTimeoutSeconds = 300;
-  private String whisperBaseUrl;
+  private String whisperBaseUrl = "";
   private String ytDlpPath = "yt-dlp";
   private long ytDlpTimeoutSeconds = 300;
   private String ffmpegPath = "ffmpeg";
@@ -37,8 +37,8 @@ public class MealieProperties {
   private long visionTimeoutSeconds = 180;
   private int maxFrames = 60;
   private int framesPerBatch = 10;
-  private String imageUrl;
-  private String imageModel;
+  private String imageUrl = "";
+  private String imageModel = "";
   private long imageTimeoutSeconds = 300;
   private int imageWidth;
   private int imageHeight;

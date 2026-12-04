@@ -11,6 +11,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -46,7 +47,11 @@ public class RecipeJobService {
    * @param finishedAt when the job finished, or {@code null} while running
    */
   public record Job(
-      Status status, Object recipe, String error, String detail, Instant finishedAt) {}
+      Status status,
+      @Nullable Object recipe,
+      @Nullable String error,
+      @Nullable String detail,
+      @Nullable Instant finishedAt) {}
 
   /** Shown when a job fails for a reason {@link FriendlyErrors} has no specific wording for. */
   static final String FALLBACK_ERROR =

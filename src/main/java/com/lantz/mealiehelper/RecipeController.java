@@ -2,6 +2,7 @@ package com.lantz.mealiehelper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -233,7 +234,7 @@ public class RecipeController {
    * saved recipe points back to the post (there is no recipe page to link to otherwise).
    */
   @SuppressWarnings("unchecked")
-  private Object recipeFromVideo(VideoText text, String sourceUrl) throws Exception {
+  private Object recipeFromVideo(VideoText text, @Nullable String sourceUrl) throws Exception {
     String recipeJson = anthropicService.generateRecipeJson(buildVideoPrompt(text));
     Object recipe = objectMapper.readValue(recipeJson, Object.class);
     if (sourceUrl != null && recipe instanceof Map<?, ?> map) {
@@ -305,7 +306,7 @@ public class RecipeController {
     return ResponseEntity.internalServerError().body(FriendlyErrors.body(e, fallback));
   }
 
-  static String buildImagePrompt(String name, String description) {
+  static String buildImagePrompt(@Nullable String name, @Nullable String description) {
     String base = (name != null && !name.isBlank()) ? name : "the recipe";
     String detail = (description != null && !description.isBlank()) ? ". " + description : "";
     return "Stylized food illustration of "

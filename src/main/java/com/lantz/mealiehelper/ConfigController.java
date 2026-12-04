@@ -19,7 +19,7 @@ public class ConfigController {
    * @param props the Mealie connection properties
    */
   public ConfigController(final MealieProperties props) {
-    this.mealieUrl = props.getBaseUrl() == null ? "" : props.getBaseUrl().replaceAll("/+$", "");
+    this.mealieUrl = props.getBaseUrl().replaceAll("/+$", "");
   }
 
   /**

@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -226,7 +227,7 @@ public class MealieService {
   }
 
   @SuppressWarnings("unchecked")
-  private String fetchRecipeId(String slug) {
+  private @Nullable String fetchRecipeId(String slug) {
     try {
       HttpRequest req =
           HttpRequest.newBuilder()
@@ -249,7 +250,7 @@ public class MealieService {
   }
 
   @SuppressWarnings("unchecked")
-  String buildPatchBody(String recipeJson, String recipeId) throws Exception {
+  String buildPatchBody(String recipeJson, @Nullable String recipeId) throws Exception {
     Map<String, Object> recipe = objectMapper.readValue(recipeJson, Map.class);
     // Keep `name` — we need Mealie to rename from the temp stub name to the real name.
     // Strip `slug` — Mealie derives it from the name after the rename.

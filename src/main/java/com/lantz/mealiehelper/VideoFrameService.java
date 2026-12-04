@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -77,7 +78,7 @@ public class VideoFrameService {
    * @param filename the original filename, whose extension helps ffmpeg detect the container
    * @return the vision model's notes, one section per frame batch, or an empty string
    */
-  public String describe(byte[] video, String filename) {
+  public String describe(byte[] video, @Nullable String filename) {
     try {
       // No frames (audio-only input) means readFrames makes no vision call and returns "".
       return readFrames(extractFrames(video, filename));
@@ -96,7 +97,7 @@ public class VideoFrameService {
    * @return the frames in order; empty for audio-only input
    * @throws Exception if ffmpeg cannot be run or times out
    */
-  List<byte[]> extractFrames(byte[] video, String filename) throws Exception {
+  List<byte[]> extractFrames(byte[] video, @Nullable String filename) throws Exception {
     Path dir = Files.createTempDirectory("mealie-frames-");
     try {
       Path input = dir.resolve("input" + extension(filename));
@@ -199,7 +200,7 @@ public class VideoFrameService {
         .text();
   }
 
-  private static String extension(String filename) {
+  private static String extension(@Nullable String filename) {
     if (filename == null) {
       return "";
     }

@@ -9,6 +9,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 /** Transcribes audio/video files via a self-hosted OpenAI-Whisper ASR webservice. */
@@ -40,7 +41,7 @@ public class WhisperService {
    * @return the transcript text
    * @throws Exception if the HTTP call fails or Whisper returns a non-2xx status
    */
-  public String transcribe(byte[] fileBytes, String filename) throws Exception {
+  public String transcribe(byte[] fileBytes, @Nullable String filename) throws Exception {
     String boundary = "WhisperBoundary" + UUID.randomUUID().toString().replace("-", "");
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
     byte[] crlf = "\r\n".getBytes(StandardCharsets.UTF_8);
@@ -82,7 +83,7 @@ public class WhisperService {
    * The filename as it may appear inside the quoted multipart header: quotes, backslashes and line
    * breaks would end the header or the quoted string early, so they become underscores.
    */
-  static String safeFilename(final String filename) {
+  static String safeFilename(final @Nullable String filename) {
     return filename == null || filename.isBlank()
         ? "audio"
         : filename.replaceAll("[\"\\\\\r\n]", "_");
