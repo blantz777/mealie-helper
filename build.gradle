@@ -33,7 +33,7 @@ dependencies {
     implementation 'com.lantz:cloud-chat:1.0.1-SNAPSHOT'    // router calls: Anthropic Messages + OpenAI vision
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'    // @AutoConfigureRestTestClient
-    testImplementation 'com.github.tomakehurst:wiremock-standalone:3.0.1'
+    testImplementation 'org.wiremock:wiremock-standalone:3.0.1'
 }
 
 appConventions {
