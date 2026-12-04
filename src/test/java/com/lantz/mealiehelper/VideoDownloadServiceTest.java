@@ -3,6 +3,7 @@ package com.lantz.mealiehelper;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -50,7 +51,7 @@ class VideoDownloadServiceTest {
 
     VideoDownloadService.DownloadedMedia media = service.download(URL);
 
-    assertArrayEquals("audio".getBytes(), media.bytes());
+    assertArrayEquals("audio".getBytes(StandardCharsets.UTF_8), media.bytes());
     assertEquals("media.m4a", media.filename());
     assertEquals("Pasta reel", media.title());
     assertEquals("1 cup flour", media.description());
