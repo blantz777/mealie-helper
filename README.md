@@ -7,6 +7,8 @@ description. It used to live inside Ai-router (`com.lantz.airouter.mealie`, serv
 `/mealie`); it moved out in 2026-11 the same way Spock did. The router now only redirects its old
 `/mealie` address here.
 
+<img src="docs/start.jpg" width="300" alt="Recipe Helper on a phone: a recipe from a video, a website or a description"> <img src="docs/review.jpg" width="300" alt="Reviewing a recipe before it is saved: name, description, servings, times and ingredients, all editable">
+
 ```
 Browser → GET  /                     → the Recipe Helper page (frontend/, built into the jar)
 Browser → GET  /api/config           → ConfigController  {mealieUrl} for the "Open in Mealie" link
