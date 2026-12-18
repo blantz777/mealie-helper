@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Brian Lantz
+
 # Starts the Mealie recipe helper in the foreground (launchd supervises it:
 # deploy/com.lantz.mealie-helper.plist). Runs the jar next to this script (deployed: ~/ai-env/mealie-helper)
 # or build/libs (dev).

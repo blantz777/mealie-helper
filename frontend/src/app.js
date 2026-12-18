@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Brian Lantz
+
 // Recipe Helper page: three ways in (a video, a recipe website, a description), a review form, and
 // saving to the Mealie cookbook. Every call goes to this service's own /api; the page never talks
 // to the router or Mealie directly (the "Open in Mealie" link is a plain link).

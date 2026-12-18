@@ -13,3 +13,11 @@ commands.
 `RecipeAnthropicService.extractJson` boundaries that can't be hit (`'\n'`, `` '`' ``, `{` and `}`
 never share an index). Prefer plain unit tests with WireMock or fake `yt-dlp`/`ffmpeg` scripts:
 PIT doesn't credit kills from tests that run a real Tomcat.
+
+## Licence headers
+
+Every new file carries the licence notice (cluster-build#55; the rule is in `~/git/ai/CLAUDE.md`,
+"Licence headers on every new file"). Java: Spotless adds it on compile. Shell, Python, JavaScript
+and TypeScript: add `# SPDX-License-Identifier: GPL-3.0-or-later` and
+`# Copyright (C) 2026 Brian Lantz` (`//` in JS/TS) after any `#!` line, or run
+`python3 ../cluster-build/ops/lint/licence_headers.py apply .`. CI's lint fails a push without them.

@@ -120,3 +120,7 @@ listeners instead of inline handlers, API paths `/api/*`, the Mealie link from `
 The React source that sat in the router's `src/main/frontend/mealie` was an older version without
 the video, review-form or resume features and was not what the router served; it was not carried
 over.
+
+## Licence
+
+This project is licensed under the GNU General Public License, version 3 or later (GPL-3.0-or-later). See [LICENSE](LICENSE).
