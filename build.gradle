@@ -39,8 +39,10 @@ dependencies {
 appConventions {
     coverageExcludes = ['**/MealieHelperApplication.class']
     // The image's heap ceiling (cluster-build#56); yt-dlp and ffmpeg run beside it as programs.
-    // The base image with ffmpeg and yt-dlp (cluster-build ops/containers/java-ytdlp) is set here
-    // as containerBaseImage, with containerPlatforms = ['amd64'], once build.sh has pushed it.
+    // ffmpeg and yt-dlp come with the base image (cluster-build ops/containers/java-ytdlp, built for
+    // the container hosts' architecture only).
+    containerBaseImage = 'synology.blantz.net:3443/ai/java-ytdlp@sha256:96c8eb9199439df0e197dc0e08902bbd3ab51684ca2240b6070f33baf7e489e4'
+    containerPlatforms = ['amd64']
     containerJvmFlags = ['-Xmx384m', '-XX:+ExitOnOutOfMemoryError']
 }
 
