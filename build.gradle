@@ -38,6 +38,10 @@ dependencies {
 
 appConventions {
     coverageExcludes = ['**/MealieHelperApplication.class']
+    // The image's heap ceiling (cluster-build#56); yt-dlp and ffmpeg run beside it as programs.
+    // The base image with ffmpeg and yt-dlp (cluster-build ops/containers/java-ytdlp) is set here
+    // as containerBaseImage, with containerPlatforms = ['amd64'], once build.sh has pushed it.
+    containerJvmFlags = ['-Xmx384m', '-XX:+ExitOnOutOfMemoryError']
 }
 
 // ── Recipe page (frontend/) ───────────────────────────────────────────────────
