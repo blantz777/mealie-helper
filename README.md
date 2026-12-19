@@ -37,10 +37,12 @@ It depends on `com.lantz:cloud-chat` (`~/git/ai/cloud-chat`), so build it throug
 `forgejoMavenUser`/`forgejoMavenToken` in `~/.gradle/gradle.properties`; `-PskipFrontend` builds
 without node).
 
-On defiant it runs as the launchd system daemon `deploy/com.lantz.mealie-helper.plist` (as brian,
-for LAN access; install steps are in its header). `deploy.sh` checks, builds, copies the jar and
-`run.sh` to `~/ai-env/mealie-helper` and calls `restart.sh` (`cluster-build/ops/restart-service.sh`,
-health `http://localhost:8084/actuator/health`).
+A container on `mini2` since 2026-12-18 (cluster-build#56), with yt-dlp and ffmpeg from the
+`ai/java-ytdlp` image (`containerBaseImage` in `build.gradle`): `cluster-build/ops/container-deploy.sh
+mealie-helper` checks, starts the image and smoke-tests it; its stack is
+`cluster-build/ops/containers/mini2/mealie-helper/compose.yml` (`TMPDIR` is `/data/tmp`, because
+yt-dlp can't run from Docker's `/tmp`). It used to run on defiant under launchd; that service, its
+`deploy.sh`, `restart.sh` and `deploy/` plist are gone. Health: `http://10.0.1.253:8084/actuator/health`.
 
 Frontend dev: `cd frontend && npm run dev` (Vite on 5174, proxies `/api` to `localhost:8084`);
 `npm test` runs Vitest with a 95% line + branch gate (Gradle's `npmTest`, part of `check`).
