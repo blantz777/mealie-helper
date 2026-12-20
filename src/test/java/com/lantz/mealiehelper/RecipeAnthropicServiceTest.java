@@ -165,6 +165,14 @@ class RecipeAnthropicServiceTest {
   }
 
   @Test
+  @DisplayName("extractJson cuts prose after a JSON object that starts the text")
+  void extractJsonObjectAtStartThenProse() {
+    assertEquals(
+        "{\"name\":\"Pasta\"}",
+        RecipeAnthropicService.extractJson("{\"name\":\"Pasta\"} Hope that helps!"));
+  }
+
+  @Test
   @DisplayName("extractJson returns trimmed text when no braces found")
   void extractJsonNoBraces() {
     String input = "  no json here  ";

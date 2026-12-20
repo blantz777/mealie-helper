@@ -19,6 +19,10 @@ import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.lantz.mealiehelper.TestNet.LOOPBACK;
 import static org.junit.jupiter.api.Assertions.*;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
@@ -26,6 +30,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 
 @DisplayName("MealieService")
 class MealieServiceTest {
@@ -684,5 +689,94 @@ class MealieServiceTest {
         assertThrows(
             RuntimeException.class, () -> service.uploadRecipeImage("pasta", new byte[] {1}));
     assertEquals("Mealie image upload error (300): moved", e.getMessage());
+  }
+
+  // ── absent fields are not errors ───────────────────────────────────────────
+
+  /** The warnings MealieService logs while {@code action} runs. */
+  private java.util.List<String> warningsDuring(Runnable action) {
+    Logger logger = (Logger) LoggerFactory.getLogger(MealieService.class);
+    ListAppender<ILoggingEvent> appender = new ListAppender<>();
+    appender.start();
+    logger.addAppender(appender);
+    try {
+      action.run();
+    } finally {
+      logger.detachAppender(appender);
+    }
+    return appender.list.stream()
+        .filter(e -> e.getLevel() == Level.WARN)
+        .map(ILoggingEvent::getFormattedMessage)
+        .toList();
+  }
+
+  @Test
+  @DisplayName("existingNames answers a mutable set and logs nothing for an answer without items")
+  void existingNamesNoItemsIsQuiet() {
+    for (String body : new String[] {"{}", "{\"items\":\"none\"}", "{\"items\":null}"}) {
+      wireMock.stubFor(
+          get(urlPathEqualTo("/api/recipes"))
+              .willReturn(aResponse().withStatus(200).withBody(body)));
+      java.util.Set<String>[] names = new java.util.Set[1];
+      assertEquals(
+          java.util.List.of(), warningsDuring(() -> names[0] = service.existingNames("Pasta")));
+      assertTrue(names[0].isEmpty());
+      assertTrue(names[0].add("x"), "the set is the caller's to add to");
+    }
+  }
+
+  @Test
+  @DisplayName("existingNames answers a mutable set when the search fails")
+  void existingNamesFailureIsMutable() {
+    wireMock.stubFor(get(urlPathEqualTo("/api/recipes")).willReturn(aResponse().withStatus(500)));
+    assertTrue(service.existingNames("Pasta").add("x"));
+  }
+
+  @Test
+  @DisplayName("saveRecipe logs no warning for a PATCH answer without a slug")
+  void saveRecipeNoSlugIsQuiet() throws Exception {
+    stubEmptySearch("Pasta");
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes"))
+            .willReturn(aResponse().withStatus(201).withBody("\"tmp-40-pasta\"")));
+    stubGetRecipe("tmp-40-pasta");
+    wireMock.stubFor(
+        patch(urlEqualTo("/api/recipes/tmp-40-pasta"))
+            .willReturn(aResponse().withStatus(200).withBody("{}")));
+
+    assertEquals(
+        java.util.List.of(),
+        warningsDuring(
+            () -> {
+              try {
+                assertEquals("pasta", service.saveRecipe("{\"name\":\"Pasta\"}").slug());
+              } catch (Exception e) {
+                throw new AssertionError(e);
+              }
+            }));
+  }
+
+  @Test
+  @DisplayName("saveRecipe logs no warning when the stub's id is not a string")
+  void fetchRecipeIdNonStringIsQuiet() throws Exception {
+    stubEmptySearch("Pasta");
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes"))
+            .willReturn(aResponse().withStatus(201).withBody("\"tmp-41-pasta\"")));
+    wireMock.stubFor(
+        get(urlEqualTo("/api/recipes/tmp-41-pasta"))
+            .willReturn(aResponse().withStatus(200).withBody("{\"id\":42}")));
+    stubPatch("tmp-41-pasta", "pasta");
+
+    assertEquals(
+        java.util.List.of(),
+        warningsDuring(
+            () -> {
+              try {
+                service.saveRecipe("{\"name\":\"Pasta\"}");
+              } catch (Exception e) {
+                throw new AssertionError(e);
+              }
+            }));
   }
 }
