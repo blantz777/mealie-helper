@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Brian Lantz
 
 # Starts the Mealie recipe helper in the foreground (launchd supervises it:
-# deploy/com.lantz.mealie-helper.plist). Runs the jar next to this script (deployed: ~/ai-env/mealie-helper)
+# deploy/net.blantz.mealie-helper.plist). Runs the jar next to this script (deployed: ~/ai-env/mealie-helper)
 # or build/libs (dev).
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
