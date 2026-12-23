@@ -5,7 +5,7 @@ plugins {
     id 'lantz.frontend-conventions'  // frontend/ built with a pinned, downloaded Node (../build-logic)
 }
 
-group   = 'com.lantz'
+group   = 'net.blantz'
 version = '1.0.0'
 
 repositories {
@@ -30,7 +30,7 @@ dependencies {
     // bean on Jackson 2 (build-logic README, "Spring Boot 4 and Jackson").
     implementation 'org.springframework.boot:spring-boot-jackson2'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'com.lantz:cloud-chat:1.0.1-SNAPSHOT'    // router calls: Anthropic Messages + OpenAI vision
+    implementation 'net.blantz:cloud-chat:1.0.1-SNAPSHOT'    // router calls: Anthropic Messages + OpenAI vision
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'    // @AutoConfigureRestTestClient
     testImplementation 'org.wiremock:wiremock-standalone:3.0.1'

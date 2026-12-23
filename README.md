@@ -3,7 +3,7 @@
 A small Spring Boot service (port `cluster.mealie-helper.port`, 8084) with a phone-first page for
 getting recipes into the self-hosted [Mealie](https://mealie.io) cookbook on the Synology
 (`mealie.base-url`): from a cooking video (link or file), from a recipe website, or from a
-description. It used to live inside Ai-router (`com.lantz.airouter.mealie`, served at
+description. It used to live inside Ai-router (`net.blantz.airouter.mealie`, served at
 `/mealie`); it moved out in 2026-11 the same way Spock did. The router now only redirects its old
 `/mealie` address here.
 
@@ -32,7 +32,7 @@ cd ~/git/ai/cluster-build && ./check-all.sh mealie-helper   # Spotless, PMD, tes
 ~/git/ai/mealie-helper/run.sh                               # foreground; logs in ./logs/mealie-helper.log
 ```
 
-It depends on `com.lantz:cloud-chat` (`~/git/ai/cloud-chat`), so build it through `cluster-build`
+It depends on `net.blantz:cloud-chat` (`~/git/ai/cloud-chat`), so build it through `cluster-build`
 (built on its own, it resolves the cloud-chat snapshot from the Forgejo Maven registry, with
 `forgejoMavenUser`/`forgejoMavenToken` in `~/.gradle/gradle.properties`; `-PskipFrontend` builds
 without node).
