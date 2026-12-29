@@ -153,6 +153,23 @@ For PDFs from the share sheet, a second shortcut that receives **PDFs**: **Get C
 to `http://mini2.blantz.net:8084/api/import-pdf`, Method **POST**, Request Body **Form** with a
 **File** field named `file` = Shortcut Input, then steps 4 and 5.
 
+### Sharing a video from an app
+
+A third shortcut takes a video post straight from the Facebook, Instagram, TikTok or YouTube app
+(Share → More options → the shortcut). It posts the shared link to `/api/transcribe-url`, the same
+import as pasting the link on the **From a video** tab, so only public posts work.
+
+1. Shortcuts → **+** → name it "Save Video to Recipe Helper". In its details (ⓘ) turn on **Show
+   in Share Sheet** and set it to receive **URLs** and **Text** (some apps share a line of text
+   with the link in it; the helper picks the link out).
+2. Add **Get Contents of URL**: URL `http://mini2.blantz.net:8084/api/transcribe-url`, Method
+   **POST**, Request Body **JSON** with one **Text** field `url` = Shortcut Input.
+3. Add **Get Dictionary Value**: the value for `open` in Contents of URL.
+4. Add **Open URLs** with that value.
+
+`open` is this page as `/?job=<id>&kind=video`: it shows the video waiting screen (about two
+minutes), then the review form.
+
 ## API
 
 | Method | Path | Description |
@@ -163,7 +180,7 @@ to `http://mini2.blantz.net:8084/api/import-pdf`, Method **POST**, Request Body 
 | `POST` | `/api/import-page` | `{html, url?, title?}` → `200 {status: "saved", slug, open}` or `202 {status: "working", jobId, open}` |
 | `POST` | `/api/import-pdf` | multipart `file` → `202 {status: "working", jobId, open}` |
 | `POST` | `/api/transcribe` | multipart `file` → `202 {jobId}` |
-| `POST` | `/api/transcribe-url` | `{url}` → `202 {jobId}` |
+| `POST` | `/api/transcribe-url` | `{url}` (a link, or shared text with one in it) → `202 {status: "working", jobId, open}` |
 | `GET` | `/api/jobs/{id}` | `running` / `done` + `recipe` / `error` + `detail`; 404 when unknown |
 | `POST` | `/api/save` | recipe JSON → `{slug, name}` |
 | `POST` | `/api/image` | `{slug, name?, description?}` → draws and uploads a picture |

@@ -248,21 +248,24 @@ class RecipeControllerTest {
   @Test
   @DisplayName("transcribeUrl with null url returns 400")
   void transcribeUrlNullUrl() {
-    assertEquals(HttpStatus.BAD_REQUEST, controller.transcribeUrl(Map.of()).getStatusCode());
+    assertEquals(
+        HttpStatus.BAD_REQUEST, controller.transcribeUrl(Map.of(), base()).getStatusCode());
   }
 
   @Test
   @DisplayName("transcribeUrl with blank url returns 400")
   void transcribeUrlBlankUrl() {
     assertEquals(
-        HttpStatus.BAD_REQUEST, controller.transcribeUrl(Map.of("url", " ")).getStatusCode());
+        HttpStatus.BAD_REQUEST,
+        controller.transcribeUrl(Map.of("url", " "), base()).getStatusCode());
   }
 
   @Test
   @DisplayName("transcribeUrl with a non-http url returns 400 without starting a job")
   void transcribeUrlInvalidUrl() throws Exception {
     assertEquals(
-        HttpStatus.BAD_REQUEST, controller.transcribeUrl(Map.of("url", "ftp://x")).getStatusCode());
+        HttpStatus.BAD_REQUEST,
+        controller.transcribeUrl(Map.of("url", "ftp://x"), base()).getStatusCode());
     verifyNoInteractions(videoDownloadService);
   }
 
@@ -275,7 +278,7 @@ class RecipeControllerTest {
     when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Omelette\"}");
 
     Map<String, Object> job =
-        jobResult(controller.transcribeUrl(Map.of("url", " https://fb.com/reel/1 ")));
+        jobResult(controller.transcribeUrl(Map.of("url", " https://fb.com/reel/1 "), base()));
 
     assertEquals("done", job.get("status"));
     assertEquals(Map.of("name", "Omelette", "orgURL", "https://fb.com/reel/1"), job.get("recipe"));
@@ -295,7 +298,7 @@ class RecipeControllerTest {
     when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Omelette\"}");
 
     Map<String, Object> job =
-        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1")));
+        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
 
     assertEquals("done", job.get("status"));
   }
@@ -309,7 +312,7 @@ class RecipeControllerTest {
     when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
 
     Map<String, Object> job =
-        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1")));
+        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
 
     assertEquals("done", job.get("status"));
   }
@@ -323,7 +326,7 @@ class RecipeControllerTest {
     when(anthropicService.generateRecipeJson(anyString())).thenReturn("[\"not a recipe\"]");
 
     Map<String, Object> job =
-        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1")));
+        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
 
     assertEquals(java.util.List.of("not a recipe"), job.get("recipe"));
   }
@@ -336,7 +339,7 @@ class RecipeControllerTest {
     when(frameService.describe(any(), anyString())).thenReturn("");
 
     Map<String, Object> job =
-        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1")));
+        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
 
     assertEquals("error", job.get("status"));
     verifyNoInteractions(anthropicService);
@@ -349,7 +352,7 @@ class RecipeControllerTest {
         .thenThrow(new RuntimeException("yt-dlp failed"));
 
     Map<String, Object> job =
-        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1")));
+        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
 
     assertEquals("error", job.get("status"));
     assertEquals(FriendlyErrors.PRIVATE_POST, job.get("error"));
@@ -481,7 +484,8 @@ class RecipeControllerTest {
   @DisplayName("transcribeUrl with blank url says the url is required")
   void transcribeUrlBlankUrlMessage() {
     assertEquals(
-        Map.of("error", "url is required"), controller.transcribeUrl(Map.of("url", " ")).getBody());
+        Map.of("error", "url is required"),
+        controller.transcribeUrl(Map.of("url", " "), base()).getBody());
   }
 
   @Test
@@ -504,7 +508,7 @@ class RecipeControllerTest {
     when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
 
     Map<String, Object> job =
-        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1")));
+        jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
 
     assertEquals("done", job.get("status"));
   }
@@ -518,6 +522,40 @@ class RecipeControllerTest {
         controller.generateImage(Map.of("slug", "pasta", "name", "Pasta", "description", "Yum"));
     assertEquals(HttpStatus.OK, response.getStatusCode());
     verify(mealieService).uploadRecipeImage("pasta", png);
+  }
+
+  @Test
+  @DisplayName("transcribeUrl replies with the page to open, marked as a video job")
+  void transcribeUrlOpenAddress() throws Exception {
+    when(videoDownloadService.download("https://fb.com/reel/1")).thenReturn(media("flour"));
+    when(whisperService.transcribe(any(), anyString())).thenReturn("");
+    when(frameService.describe(any(), anyString())).thenReturn("");
+    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
+
+    ResponseEntity<?> response =
+        controller.transcribeUrl(Map.of("url", "Look at this! https://fb.com/reel/1 yum"), base());
+
+    @SuppressWarnings("unchecked")
+    Map<String, Object> body = (Map<String, Object>) response.getBody();
+    assertEquals("working", body.get("status"));
+    assertEquals("http://helper:8084/?job=" + body.get("jobId") + "&kind=video", body.get("open"));
+    assertEquals(
+        Map.of("name", "Bread", "orgURL", "https://fb.com/reel/1"),
+        jobResult(response).get("recipe"));
+  }
+
+  @Test
+  @DisplayName("firstLink picks the link out of shared text, or returns the text for the check")
+  void firstLink() {
+    assertEquals("https://fb.com/r/1", RecipeController.firstLink(" https://fb.com/r/1 "));
+    assertEquals("HTTPS://fb.com/r/1", RecipeController.firstLink("See HTTPS://fb.com/r/1 now"));
+    assertEquals(
+        "http://a.example/x?y=1", RecipeController.firstLink("a\nhttp://a.example/x?y=1\nb"));
+    assertEquals(
+        "https://one.example",
+        RecipeController.firstLink("https://one.example https://two.example"));
+    assertEquals("no link here", RecipeController.firstLink(" no link here "));
+    assertEquals("ftp://x", RecipeController.firstLink("ftp://x"));
   }
 
   // ── importPage ─────────────────────────────────────────────────────────────

@@ -624,14 +624,16 @@ function wire() {
 }
 
 /**
- * The job named in the address (?job=<id>, how the Share shortcut hands over a page it sent), as a
+ * The job named in the address (?job=<id>, how a Share shortcut hands over what it sent), as a
  * pending job; the address is tidied so a reload doesn't start waiting on it again.
  */
 function jobFromAddress() {
-  const id = new URLSearchParams(window.location.search).get('job')
+  const params = new URLSearchParams(window.location.search)
+  const id = params.get('job')
   if (!id || !/^[\w-]{1,64}$/.test(id)) return null
   window.history.replaceState(null, '', window.location.pathname)
-  const pending = { id, started: Date.now(), kind: 'doc' }
+  // &kind=video: a video the shortcut shared, which waits on the video panel.
+  const pending = { id, started: Date.now(), kind: params.get('kind') === 'video' ? 'video' : 'doc' }
   store(PENDING_KEY, pending)
   return pending
 }

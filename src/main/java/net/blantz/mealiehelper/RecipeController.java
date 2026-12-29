@@ -22,6 +22,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -273,6 +275,23 @@ public class RecipeController {
     return base.replacePath("/").replaceQuery(null).queryParam("job", jobId).toUriString();
   }
 
+  /** As {@link #jobPage}, for a video job: the page then shows its video wording and timing. */
+  private static String videoJobPage(UriComponentsBuilder base, String jobId) {
+    return jobPage(base, jobId) + "&kind=video";
+  }
+
+  private static final Pattern LINK = Pattern.compile("https?://\\S+", Pattern.CASE_INSENSITIVE);
+
+  /**
+   * The link in what a share sheet handed over: apps share a bare link, or a line of text with the
+   * link in it ("Watch this! https://..."). Text without a link is returned as it came, so the
+   * caller's check reports it.
+   */
+  static String firstLink(String shared) {
+    Matcher m = LINK.matcher(shared);
+    return m.find() ? m.group() : shared.strip();
+  }
+
   /** The address if it is an http(s) link, else {@code null} (it is only kept as the source). */
   static @Nullable String httpUrlOrNull(@Nullable String url) {
     if (url == null || url.isBlank()) {
@@ -350,17 +369,23 @@ public class RecipeController {
    * <p>The caption is included because many recipe reels are music-only, with the ingredients and
    * steps written in the post text rather than spoken.
    *
+   * <p>The Share shortcut for videos posts here too, so {@code url} may be a line of shared text
+   * with the link in it, and the reply carries an {@code "open"} address: this page waiting on the
+   * job.
+   *
    * @param body request body containing a {@code "url"} field
-   * @return 202 with the {@code "jobId"} to poll, or 400 if {@code url} is missing/blank or not an
-   *     http(s) link
+   * @param base this service's own address as the caller reached it
+   * @return 202 with the {@code "jobId"} to poll and the {@code "open"} address, or 400 if {@code
+   *     url} is missing/blank or holds no http(s) link
    */
   @PostMapping("/transcribe-url")
-  public ResponseEntity<?> transcribeUrl(@RequestBody Map<String, String> body) {
+  public ResponseEntity<?> transcribeUrl(
+      @RequestBody Map<String, String> body, UriComponentsBuilder base) {
     String url = body.get("url");
     if (url == null || url.isBlank()) {
       return ResponseEntity.badRequest().body(Map.of("error", "url is required"));
     }
-    String link = url.strip();
+    String link = firstLink(url);
     try {
       VideoDownloadService.validateUrl(link);
     } catch (IllegalArgumentException e) {
@@ -381,7 +406,8 @@ public class RecipeController {
                       new VideoText(transcript, onScreen, media.description(), media.title())),
                   link);
             });
-    return ResponseEntity.accepted().body(Map.of("jobId", jobId));
+    return ResponseEntity.accepted()
+        .body(Map.of("status", "working", "jobId", jobId, "open", videoJobPage(base, jobId)));
   }
 
   /**

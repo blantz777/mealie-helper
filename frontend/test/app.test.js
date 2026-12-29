@@ -350,6 +350,26 @@ describe('from the Share shortcut', () => {
     expect($('rv-name').value).toBe('Shared')
   })
 
+  it('?job= with kind=video waits on the video panel', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    window.history.replaceState(null, '', '/?job=v1&kind=video')
+    await boot({ '/api/jobs/v1': reply({ status: 'done', recipe: { name: 'Reel' } }) })
+    expect(window.location.search).toBe('')
+    expect(visible('panel-transcribing')).toBe(true)
+    expect(visible('panel-reading')).toBe(false)
+    expect(JSON.parse(localStorage.getItem('mealie.pendingJob')).kind).toBe('video')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect($('rv-name').value).toBe('Reel')
+  })
+
+  it('an unknown kind in the address is treated as a page', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    window.history.replaceState(null, '', '/?job=v2&kind=other')
+    await boot({ '/api/jobs/v2': reply({ status: 'running' }) })
+    expect(visible('panel-reading')).toBe(true)
+    expect(JSON.parse(localStorage.getItem('mealie.pendingJob')).kind).toBe('doc')
+  })
+
   it('a resumed PDF or shared-page job comes back on the reading panel', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
     localStorage.setItem('mealie.pendingJob', JSON.stringify({ id: 'd1', started: Date.now(), kind: 'doc' }))
