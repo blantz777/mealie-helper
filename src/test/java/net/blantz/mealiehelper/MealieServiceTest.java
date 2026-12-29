@@ -219,6 +219,45 @@ class MealieServiceTest {
     assertEquals("Mealie API error (400): bad recipe data", e.getMessage());
   }
 
+  // ── addNotes ───────────────────────────────────────────────────────────────
+
+  @Test
+  @DisplayName("addNotes patches only the notes, in order")
+  void addNotes() {
+    wireMock.stubFor(
+        patch(urlEqualTo("/api/recipes/soup")).willReturn(aResponse().withStatus(200)));
+
+    assertEquals(
+        java.util.List.of(),
+        warningsDuring(
+            () ->
+                service.addNotes(
+                    "soup",
+                    java.util.List.of(
+                        new RecipeText.Note("Chef notes", "One.\n\nTwo."),
+                        new RecipeText.Note("Tips", "Stir.")))));
+
+    wireMock.verify(
+        patchRequestedFor(urlEqualTo("/api/recipes/soup"))
+            .withHeader("Authorization", equalTo("Bearer test-token"))
+            .withHeader("Content-Type", equalTo("application/json"))
+            .withRequestBody(
+                equalToJson(
+                    "{\"notes\":[{\"title\":\"Chef notes\",\"text\":\"One.\\n\\nTwo.\"},"
+                        + "{\"title\":\"Tips\",\"text\":\"Stir.\"}]}")));
+  }
+
+  @Test
+  @DisplayName("addNotes only warns when Mealie refuses or can't be reached")
+  void addNotesFailure() {
+    wireMock.stubFor(
+        patch(urlEqualTo("/api/recipes/soup")).willReturn(aResponse().withStatus(500)));
+    java.util.List<RecipeText.Note> notes = java.util.List.of(new RecipeText.Note("Tips", "x"));
+    assertEquals(1, warningsDuring(() -> service.addNotes("soup", notes)).size());
+    wireMock.stop();
+    assertEquals(1, warningsDuring(() -> service.addNotes("soup", notes)).size());
+  }
+
   // ── saveRecipe ─────────────────────────────────────────────────────────────
 
   /** Stub the pre-save search to return no conflicting recipes. */

@@ -106,9 +106,14 @@ page inside the signed-in tab and posts its HTML here. `MealieService.importFrom
 Mealie's own scraper (`/api/recipes/create/html-or-json`, no fetch), which saves it like a link
 import. Mealie's last-resort scraper saves any page with a title as a recipe whose ingredients
 and steps are "Could not detect ..." stand-ins (so does a page whose embedded recipe data is
-malformed); a result without real ingredients and real steps is deleted again. Then, or when
-Mealie refuses the page, a job writes the recipe from the page's text (`RecipeText.fromHtml`: body text without scripts, menus, headers,
-footers and forms) for review. The reply's `open` is the address to show next: the saved recipe in
+malformed); a result without real ingredients and real steps is deleted again. Next the helper
+looks for the schema.org Recipe the page embeds (`RecipeText.embeddedRecipe`) and hands Mealie that
+object alone with a plain `"@context": "https://schema.org"`: today.com declares its context as an
+object (`{"@vocab": ...}`), which Mealie's scraper doesn't recognise although the data is complete.
+A recipe Mealie saved either way also gets the notes the page shows under a heading such as
+"Chef notes", "Recipe Notes" or "Tips" (`RecipeText.notes`), which sites keep outside their recipe
+data. If both fail, a job writes the recipe from the page's text (`RecipeText.fromHtml`: body text without scripts, menus, headers,
+footers and forms; a very long page is cut to the stretch around its "ingredients") for review. The reply's `open` is the address to show next: the saved recipe in
 Mealie, or this page as `/?job=<id>`, which waits for the job and opens the review form.
 
 **PDF** (`POST /api/import-pdf`, "Choose a PDF of the recipe" on the **From a website** tab).

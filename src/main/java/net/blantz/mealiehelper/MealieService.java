@@ -25,6 +25,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -153,6 +154,40 @@ public class MealieService {
       throw new IllegalStateException("No recipe found in the page's HTML");
     }
     return slug;
+  }
+
+  /**
+   * Sets a saved recipe's notes (the "Chef notes" or "Tips" a page shows outside its recipe data).
+   * Best-effort: the recipe is already saved, so a failure is logged and the import stands.
+   *
+   * @param slug the saved recipe's slug
+   * @param notes the notes, in order
+   */
+  public void addNotes(String slug, List<RecipeText.Note> notes) {
+    try {
+      List<Map<String, String>> items = new ArrayList<>();
+      for (RecipeText.Note note : notes) {
+        items.add(Map.of("title", note.title(), "text", note.text()));
+      }
+      // A PATCH with only "notes" leaves every other field of the recipe as it is.
+      HttpRequest request =
+          HttpRequest.newBuilder()
+              .uri(URI.create(props.getBaseUrl() + "/api/recipes/" + slug))
+              .header("Authorization", "Bearer " + props.getToken())
+              .header("Content-Type", "application/json")
+              .timeout(Duration.ofSeconds(30))
+              .method(
+                  "PATCH",
+                  HttpRequest.BodyPublishers.ofString(
+                      objectMapper.writeValueAsString(Map.of("notes", items))))
+              .build();
+      HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+      if (response.statusCode() >= 300) {
+        log.warn("MealieService.addNotes: slug={} status={}", slug, response.statusCode());
+      }
+    } catch (Exception e) {
+      log.warn("MealieService.addNotes: slug={} failed: {}", slug, e.getMessage());
+    }
   }
 
   /**

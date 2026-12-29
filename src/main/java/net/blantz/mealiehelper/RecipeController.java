@@ -15,9 +15,11 @@
  */
 package net.blantz.mealiehelper;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
@@ -154,10 +156,11 @@ public class RecipeController {
    * Imports a recipe from page HTML sent by the reader's own browser (the Share shortcut), for
    * pages Mealie can't fetch itself because they need a login.
    *
-   * <p>Mealie's scraper gets the HTML first and saves the recipe straight away, as {@link
-   * #importUrl} does. If it finds no recipe, a background job writes one from the page's text for
-   * review. Either way the reply carries an {@code "open"} address for the shortcut to show next:
-   * the saved recipe in Mealie, or this page waiting on the job.
+   * <p>Mealie's scraper gets the HTML first, then the recipe data the page embeds, and saves the
+   * recipe straight away, as {@link #importUrl} does; notes the page shows under a heading such as
+   * "Chef notes" are added to it. If it finds no recipe either way, a background job writes one
+   * from the page's text for review. Either way the reply carries an {@code "open"} address for the
+   * shortcut to show next: the saved recipe in Mealie, or this page waiting on the job.
    *
    * @param body request body with {@code "html"} (required) and optional {@code "url"} and {@code
    *     "title"} of the page
@@ -174,18 +177,26 @@ public class RecipeController {
     }
     String url = httpUrlOrNull(body.get("url"));
     String title = body.get("title");
-    try {
-      String slug = mealieService.importFromHtml(html, url);
+    String saved = savedByMealie(html, url);
+    if (saved != null) {
+      List<RecipeText.Note> notes = RecipeText.notes(html);
+      if (!notes.isEmpty()) {
+        mealieService.addNotes(saved, notes);
+      }
       String open =
-          mealieUrl + "/g/home/r/" + UriUtils.encodePathSegment(slug, StandardCharsets.UTF_8);
-      return ResponseEntity.ok(Map.of("status", "saved", "slug", slug, "open", open));
-    } catch (Exception e) {
-      log.info("Mealie read no recipe from the page, reading its text: {}", detailOf(e));
+          mealieUrl + "/g/home/r/" + UriUtils.encodePathSegment(saved, StandardCharsets.UTF_8);
+      return ResponseEntity.ok(Map.of("status", "saved", "slug", saved, "open", open));
     }
     String jobId =
         jobService.submit(
             () -> {
               String text = RecipeText.fromHtml(html);
+              log.info(
+                  "Shared page {}: {} characters of HTML, {} of text, 'ingredients' {}",
+                  url,
+                  html.length(),
+                  text.length(),
+                  text.toLowerCase(Locale.ROOT).contains("ingredients") ? "found" : "not found");
               if (text.isBlank()) {
                 throw new IllegalStateException("No recipe text found in the page");
               }
@@ -231,6 +242,30 @@ public class RecipeController {
             PDF_FAILED);
     return ResponseEntity.accepted()
         .body(Map.of("status", "working", "jobId", jobId, "open", jobPage(base, jobId)));
+  }
+
+  /**
+   * Saves the page through Mealie's scraper: first the HTML as it is, then, if Mealie reads no
+   * recipe from that, the schema.org Recipe the page embeds, handed over on its own.
+   *
+   * @return the saved recipe's slug, or {@code null} if Mealie read no recipe either way
+   */
+  private @Nullable String savedByMealie(String html, @Nullable String url) {
+    try {
+      return mealieService.importFromHtml(html, url);
+    } catch (Exception e) {
+      log.info("Mealie read no recipe from the page's HTML: {}", detailOf(e));
+    }
+    String embedded = RecipeText.embeddedRecipe(html).orElse(null);
+    if (embedded == null) {
+      return null;
+    }
+    try {
+      return mealieService.importFromHtml(embedded, url);
+    } catch (Exception e) {
+      log.info("Mealie read no recipe from the page's embedded data: {}", detailOf(e));
+      return null;
+    }
   }
 
   /** The Recipe Helper page's address with the job to wait on, e.g. {@code http://host/?job=id}. */
@@ -392,7 +427,14 @@ public class RecipeController {
   @SuppressWarnings("unchecked")
   private Object recipeFrom(String prompt, @Nullable String sourceUrl) throws Exception {
     String recipeJson = anthropicService.generateRecipeJson(prompt);
-    Object recipe = objectMapper.readValue(recipeJson, Object.class);
+    Object recipe;
+    try {
+      recipe = objectMapper.readValue(recipeJson, Object.class);
+    } catch (JsonProcessingException e) {
+      // Keep what the model said instead (often "there is no recipe in this text") for Details.
+      String reply = recipeJson.length() > 500 ? recipeJson.substring(0, 500) : recipeJson;
+      throw new IllegalStateException("The model's reply was not a recipe: " + reply, e);
+    }
     if (sourceUrl != null && recipe instanceof Map<?, ?> map) {
       ((Map<String, Object>) map).put("orgURL", sourceUrl);
     }

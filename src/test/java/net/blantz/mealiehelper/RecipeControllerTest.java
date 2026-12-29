@@ -600,6 +600,75 @@ class RecipeControllerTest {
     assertEquals(RecipeController.PAGE_FAILED, job.get("error"));
   }
 
+  private static final String LD_PAGE =
+      "<html><head><script type=\"application/ld+json\">{\"@context\":{\"@vocab\":"
+          + "\"https://schema.org/\"},\"@type\":\"Recipe\",\"name\":\"Soup\"}</script></head>"
+          + "<body><p>Ingredients: water</p></body></html>";
+  private static final String LD_RECIPE =
+      "{\"@context\":\"https://schema.org\",\"@type\":\"Recipe\",\"name\":\"Soup\"}";
+
+  @Test
+  @DisplayName("importPage hands Mealie the page's embedded recipe when it can't read the HTML")
+  void importPageEmbeddedRecipe() throws Exception {
+    when(mealieService.importFromHtml(LD_PAGE, "https://site.example/r"))
+        .thenThrow(new IllegalStateException("No recipe found in the page's HTML"));
+    when(mealieService.importFromHtml(LD_RECIPE, "https://site.example/r")).thenReturn("soup");
+
+    ResponseEntity<?> response =
+        controller.importPage(Map.of("html", LD_PAGE, "url", "https://site.example/r"), base());
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(
+        Map.of("status", "saved", "slug", "soup", "open", "http://mealie:9925/g/home/r/soup"),
+        response.getBody());
+    verifyNoInteractions(anthropicService);
+  }
+
+  @Test
+  @DisplayName("importPage adds the page's notes to the recipe Mealie saved, and only if any")
+  void importPageAddsNotes() throws Exception {
+    String html = "<html><body><h2>Chef notes</h2><p>Use biscuit dough.</p></body></html>";
+    when(mealieService.importFromHtml(anyString(), isNull())).thenReturn("soup");
+
+    assertEquals(
+        HttpStatus.OK, controller.importPage(Map.of("html", html), base()).getStatusCode());
+    verify(mealieService)
+        .addNotes(
+            "soup", java.util.List.of(new RecipeText.Note("Chef notes", "Use biscuit dough.")));
+
+    controller.importPage(Map.of("html", "<p>no notes here</p>"), base());
+    verify(mealieService, times(1)).addNotes(anyString(), any());
+  }
+
+  @Test
+  @DisplayName("importPage reads the text when Mealie refuses the embedded recipe too")
+  void importPageEmbeddedRecipeRefused() throws Exception {
+    when(mealieService.importFromHtml(anyString(), isNull())).thenThrow(new RuntimeException("no"));
+    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
+
+    Map<String, Object> job = jobResult(controller.importPage(Map.of("html", LD_PAGE), base()));
+
+    assertEquals("done", job.get("status"));
+    verify(mealieService).importFromHtml(LD_PAGE, null);
+    verify(mealieService).importFromHtml(LD_RECIPE, null);
+  }
+
+  @Test
+  @DisplayName("a reply that is not JSON ends the job with the reply kept in the detail")
+  void importPageReplyNotJson() throws Exception {
+    when(mealieService.importFromHtml(anyString(), isNull())).thenThrow(new RuntimeException("no"));
+    when(anthropicService.generateRecipeJson(anyString()))
+        .thenReturn("!I found no recipe here")
+        .thenReturn("!" + "x".repeat(600));
+    Map<String, Object> job =
+        jobResult(controller.importPage(Map.of("html", "<p>Ingredients: none</p>"), base()));
+    assertEquals(RecipeController.PAGE_FAILED, job.get("error"));
+    assertEquals("The model's reply was not a recipe: !I found no recipe here", job.get("detail"));
+
+    job = jobResult(controller.importPage(Map.of("html", "<p>flour</p>"), base()));
+    assertEquals("The model's reply was not a recipe: !" + "x".repeat(499), job.get("detail"));
+  }
+
   @Test
   @DisplayName("httpUrlOrNull keeps only http(s) links with a host")
   void httpUrlOrNull() {
