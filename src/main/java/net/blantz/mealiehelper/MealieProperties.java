@@ -21,11 +21,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * Spring {@code @ConfigurationProperties} binding for all {@code mealie.*} entries in {@code
  * application.properties}.
  *
- * <p>Covers the Mealie instance connection, the Anthropic endpoint used to generate recipe JSON,
- * the Whisper transcription service used for video/audio recipe imports, and the {@code yt-dlp}
- * tool used to download recipe videos from social-media links, and the {@code ffmpeg} +
- * vision-model settings used to read on-screen text from video frames, and the image-only Ollama
- * that draws recipe pictures.
+ * <p>Covers the Mealie instance connection, the model that writes recipe JSON (through the router's
+ * Ollama gateway), the Whisper transcription service used for video/audio recipe imports, and the
+ * {@code yt-dlp} tool used to download recipe videos from social-media links, and the {@code
+ * ffmpeg} + vision-model settings used to read on-screen text from video frames, and the image-only
+ * Ollama that draws recipe pictures.
  */
 @ConfigurationProperties(prefix = "mealie")
 // One flat binding per mealie.* key; splitting it would only scatter the config.
@@ -37,11 +37,12 @@ public class MealieProperties {
 
   private String baseUrl = "";
   private String token = "";
-  private String anthropicUrl = "http://localhost:8080/v1/messages";
-  private String anthropicApiKey = "";
-  private String anthropicModel = "brainiac";
-  private int anthropicMaxTokens = 2000;
-  private long anthropicTimeoutSeconds = 300;
+  private String recipeGatewayUrl = "http://localhost:8080/ollama/ultra128";
+  private String recipeModel = "gpt-oss:120b";
+  private int recipeNumCtx = 32_768;
+  private String recipeThink = "medium";
+  private int recipeMaxTokens = 4096;
+  private long recipeTimeoutSeconds = 300;
   private String whisperBaseUrl = "";
   private String ytDlpPath = "yt-dlp";
   private long ytDlpTimeoutSeconds = 300;
@@ -95,57 +96,77 @@ public class MealieProperties {
   }
 
   /**
-   * URL of the Anthropic-compatible endpoint used to generate recipe JSON.
+   * The router's gateway to the Ollama node whose model writes recipes ({@code .../ollama/<node>}).
    *
-   * @return the configured Anthropic endpoint URL
+   * @return the configured gateway URL
    */
-  public String getAnthropicUrl() {
-    return anthropicUrl;
+  public String getRecipeGatewayUrl() {
+    return recipeGatewayUrl;
   }
 
   /**
-   * Sets the URL of the Anthropic-compatible endpoint used to generate recipe JSON.
+   * Sets the router's gateway to the Ollama node whose model writes recipes.
    *
-   * @param anthropicUrl the Anthropic endpoint URL
+   * @param recipeGatewayUrl the gateway URL
    */
-  public void setAnthropicUrl(String anthropicUrl) {
-    this.anthropicUrl = anthropicUrl;
+  public void setRecipeGatewayUrl(String recipeGatewayUrl) {
+    this.recipeGatewayUrl = recipeGatewayUrl;
   }
 
   /**
-   * API key sent as the {@code x-api-key} header when calling the Anthropic endpoint.
+   * The Ollama model that writes recipes (a real model name, not a router alias).
    *
-   * @return the configured Anthropic API key
+   * @return the configured model name
    */
-  public String getAnthropicApiKey() {
-    return anthropicApiKey;
+  public String getRecipeModel() {
+    return recipeModel;
   }
 
   /**
-   * Sets the API key sent as the {@code x-api-key} header when calling the Anthropic endpoint.
+   * Sets the Ollama model that writes recipes.
    *
-   * @param anthropicApiKey the Anthropic API key
+   * @param recipeModel the model name
    */
-  public void setAnthropicApiKey(String anthropicApiKey) {
-    this.anthropicApiKey = anthropicApiKey;
+  public void setRecipeModel(String recipeModel) {
+    this.recipeModel = recipeModel;
   }
 
   /**
-   * Model name (or router alias, e.g. {@code "brainiac"}) used for recipe generation.
+   * The model's context window. It must be the one every other client of that model sends, or
+   * Ollama loads the model anew.
    *
-   * @return the configured Anthropic model name or router alias
+   * @return the configured context window in tokens
    */
-  public String getAnthropicModel() {
-    return anthropicModel;
+  public int getRecipeNumCtx() {
+    return recipeNumCtx;
   }
 
   /**
-   * Sets the model name (or router alias) used for recipe generation.
+   * Sets the model's context window.
    *
-   * @param anthropicModel the Anthropic model name or router alias
+   * @param recipeNumCtx the context window in tokens
    */
-  public void setAnthropicModel(String anthropicModel) {
-    this.anthropicModel = anthropicModel;
+  public void setRecipeNumCtx(int recipeNumCtx) {
+    this.recipeNumCtx = recipeNumCtx;
+  }
+
+  /**
+   * How much the model thinks before it answers: "true", "false", a level the model knows ("low",
+   * "medium"), or blank for the model's own default.
+   *
+   * @return the configured thinking setting
+   */
+  public String getRecipeThink() {
+    return recipeThink;
+  }
+
+  /**
+   * Sets how much the model thinks before it answers.
+   *
+   * @param recipeThink "true", "false", a level, or blank
+   */
+  public void setRecipeThink(String recipeThink) {
+    this.recipeThink = recipeThink;
   }
 
   /**
@@ -153,17 +174,17 @@ public class MealieProperties {
    *
    * @return the configured max-tokens value
    */
-  public int getAnthropicMaxTokens() {
-    return anthropicMaxTokens;
+  public int getRecipeMaxTokens() {
+    return recipeMaxTokens;
   }
 
   /**
    * Sets the maximum tokens requested per recipe-generation call.
    *
-   * @param anthropicMaxTokens the max-tokens value
+   * @param recipeMaxTokens the max-tokens value
    */
-  public void setAnthropicMaxTokens(int anthropicMaxTokens) {
-    this.anthropicMaxTokens = anthropicMaxTokens;
+  public void setRecipeMaxTokens(int recipeMaxTokens) {
+    this.recipeMaxTokens = recipeMaxTokens;
   }
 
   /**
@@ -172,17 +193,17 @@ public class MealieProperties {
    *
    * @return the configured recipe-generation timeout in seconds
    */
-  public long getAnthropicTimeoutSeconds() {
-    return anthropicTimeoutSeconds;
+  public long getRecipeTimeoutSeconds() {
+    return recipeTimeoutSeconds;
   }
 
   /**
    * Sets the maximum seconds to wait for a recipe-generation response.
    *
-   * @param anthropicTimeoutSeconds the recipe-generation timeout in seconds
+   * @param recipeTimeoutSeconds the recipe-generation timeout in seconds
    */
-  public void setAnthropicTimeoutSeconds(long anthropicTimeoutSeconds) {
-    this.anthropicTimeoutSeconds = anthropicTimeoutSeconds;
+  public void setRecipeTimeoutSeconds(long recipeTimeoutSeconds) {
+    this.recipeTimeoutSeconds = recipeTimeoutSeconds;
   }
 
   /**

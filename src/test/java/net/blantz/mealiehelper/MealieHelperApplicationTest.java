@@ -50,7 +50,12 @@ class MealieHelperApplicationTest {
 
   @Test
   void routerAndImageUrlsComeFromTheClusterKeys() {
-    assertThat(mealie.getAnthropicUrl()).isEqualTo("http://defiant.blantz.net:8080/v1/messages");
+    assertThat(mealie.getRecipeGatewayUrl())
+        .isEqualTo("http://defiant.blantz.net:8080/ollama/ultra128");
+    assertThat(mealie.getRecipeModel()).isEqualTo("gpt-oss:120b");
+    assertThat(mealie.getRecipeNumCtx()).isEqualTo(32_768);
+    assertThat(mealie.getRecipeThink()).isEqualTo("medium");
+    assertThat(mealie.getRecipeMaxTokens()).isEqualTo(4096);
     assertThat(mealie.getVisionUrl())
         .isEqualTo("http://defiant.blantz.net:8080/v1/chat/completions");
     assertThat(mealie.getWhisperBaseUrl()).isEqualTo("http://10.0.1.247:9000");

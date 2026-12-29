@@ -116,7 +116,7 @@ final class FriendlyErrors {
     }
     if (e instanceof ConnectException
         || msg.startsWith("whisper api error")
-        || msg.startsWith("anthropic api error")
+        || msg.startsWith("ollama api error")
         || msg.startsWith("vision api error")) {
       return HELPER_DOWN;
     }

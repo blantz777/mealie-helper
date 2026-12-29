@@ -64,7 +64,7 @@ public class RecipeController {
   static final String IMAGE_FAILED = "We couldn't make a picture this time. You can try again.";
   static final String SAVE_FAILED = "We couldn't save to your cookbook. Please try again.";
 
-  private final RecipeAnthropicService anthropicService;
+  private final RecipeWriterService recipeWriter;
   private final MealieService mealieService;
   private final ImageService imageService;
   private final WhisperService whisperService;
@@ -78,7 +78,7 @@ public class RecipeController {
    * Creates the controller with all services required to generate, import, illustrate, and save
    * recipes.
    *
-   * @param anthropicService generates recipe JSON from a text prompt or transcript
+   * @param recipeWriter generates recipe JSON from a text prompt or transcript
    * @param mealieService imports recipes by URL and saves recipe JSON into Mealie
    * @param imageService draws the recipe illustration
    * @param whisperService transcribes uploaded recipe video/audio files
@@ -91,7 +91,7 @@ public class RecipeController {
   // One collaborator per import source; a holder object would only hide them.
   @SuppressWarnings("PMD.ExcessiveParameterList")
   public RecipeController(
-      RecipeAnthropicService anthropicService,
+      RecipeWriterService recipeWriter,
       MealieService mealieService,
       ImageService imageService,
       WhisperService whisperService,
@@ -100,7 +100,7 @@ public class RecipeController {
       VideoFrameService frameService,
       ObjectMapper objectMapper,
       MealieProperties props) {
-    this.anthropicService = anthropicService;
+    this.recipeWriter = recipeWriter;
     this.mealieService = mealieService;
     this.imageService = imageService;
     this.whisperService = whisperService;
@@ -125,7 +125,7 @@ public class RecipeController {
       return ResponseEntity.badRequest().body(Map.of("error", "prompt is required"));
     }
     try {
-      String recipeJson = anthropicService.generateRecipeJson(prompt);
+      String recipeJson = recipeWriter.generateRecipeJson(prompt);
       Object recipe = objectMapper.readValue(recipeJson, Object.class);
       return ResponseEntity.ok(recipe);
     } catch (Exception e) {
@@ -452,7 +452,7 @@ public class RecipeController {
    */
   @SuppressWarnings("unchecked")
   private Object recipeFrom(String prompt, @Nullable String sourceUrl) throws Exception {
-    String recipeJson = anthropicService.generateRecipeJson(prompt);
+    String recipeJson = recipeWriter.generateRecipeJson(prompt);
     Object recipe;
     try {
       recipe = objectMapper.readValue(recipeJson, Object.class);

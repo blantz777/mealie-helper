@@ -75,7 +75,7 @@ class FriendlyErrorsTest {
     assertEquals(
         FriendlyErrors.HELPER_DOWN, explain(new RuntimeException("Whisper API error (500)")));
     assertEquals(
-        FriendlyErrors.HELPER_DOWN, explain(new RuntimeException("Anthropic API error (502): x")));
+        FriendlyErrors.HELPER_DOWN, explain(new RuntimeException("Ollama API error (502): x")));
     assertEquals(
         FriendlyErrors.HELPER_DOWN, explain(new RuntimeException("Vision API error (503)")));
     assertEquals(

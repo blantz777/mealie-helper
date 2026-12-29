@@ -24,29 +24,27 @@ import org.junit.jupiter.api.Test;
 class MealiePropertiesTest {
 
   @Test
-  @DisplayName("default anthropicUrl is localhost router")
-  void defaultAnthropicUrl() {
-    assertEquals("http://localhost:8080/v1/messages", new MealieProperties().getAnthropicUrl());
-  }
-
-  @Test
-  @DisplayName("anthropicUrl getter/setter round-trips")
-  void anthropicUrl() {
+  @DisplayName("recipe model settings default to the cluster's strong model and round-trip")
+  void recipeModelSettings() {
     MealieProperties props = new MealieProperties();
-    props.setAnthropicUrl("http://other:9090/v1/messages");
-    assertEquals("http://other:9090/v1/messages", props.getAnthropicUrl());
+    assertEquals("http://localhost:8080/ollama/ultra128", props.getRecipeGatewayUrl());
+    assertEquals("gpt-oss:120b", props.getRecipeModel());
+    assertEquals(32_768, props.getRecipeNumCtx());
+    assertEquals("medium", props.getRecipeThink());
+    props.setRecipeGatewayUrl("http://other:9090/ollama/x");
+    props.setRecipeModel("other:1b");
+    props.setRecipeNumCtx(8192);
+    props.setRecipeThink("low");
+    assertEquals("http://other:9090/ollama/x", props.getRecipeGatewayUrl());
+    assertEquals("other:1b", props.getRecipeModel());
+    assertEquals(8192, props.getRecipeNumCtx());
+    assertEquals("low", props.getRecipeThink());
   }
 
   @Test
-  @DisplayName("default anthropicModel is brainiac")
-  void defaultAnthropicModel() {
-    assertEquals("brainiac", new MealieProperties().getAnthropicModel());
-  }
-
-  @Test
-  @DisplayName("default anthropicMaxTokens is 2000")
-  void defaultAnthropicMaxTokens() {
-    assertEquals(2000, new MealieProperties().getAnthropicMaxTokens());
+  @DisplayName("default recipeMaxTokens is 4096")
+  void defaultRecipeMaxTokens() {
+    assertEquals(4096, new MealieProperties().getRecipeMaxTokens());
   }
 
   @Test
@@ -66,27 +64,11 @@ class MealiePropertiesTest {
   }
 
   @Test
-  @DisplayName("anthropicApiKey getter/setter round-trips")
-  void anthropicApiKey() {
+  @DisplayName("recipeMaxTokens getter/setter round-trips")
+  void recipeMaxTokens() {
     MealieProperties props = new MealieProperties();
-    props.setAnthropicApiKey("sk-test");
-    assertEquals("sk-test", props.getAnthropicApiKey());
-  }
-
-  @Test
-  @DisplayName("anthropicModel getter/setter round-trips")
-  void anthropicModel() {
-    MealieProperties props = new MealieProperties();
-    props.setAnthropicModel("claude-opus-4-5");
-    assertEquals("claude-opus-4-5", props.getAnthropicModel());
-  }
-
-  @Test
-  @DisplayName("anthropicMaxTokens getter/setter round-trips")
-  void anthropicMaxTokens() {
-    MealieProperties props = new MealieProperties();
-    props.setAnthropicMaxTokens(4096);
-    assertEquals(4096, props.getAnthropicMaxTokens());
+    props.setRecipeMaxTokens(4096);
+    assertEquals(4096, props.getRecipeMaxTokens());
   }
 
   @Test
@@ -108,12 +90,12 @@ class MealiePropertiesTest {
   }
 
   @Test
-  @DisplayName("anthropicTimeoutSeconds defaults to 300 and round-trips")
-  void anthropicTimeoutSeconds() {
+  @DisplayName("recipeTimeoutSeconds defaults to 300 and round-trips")
+  void recipeTimeoutSeconds() {
     MealieProperties props = new MealieProperties();
-    assertEquals(300, props.getAnthropicTimeoutSeconds());
-    props.setAnthropicTimeoutSeconds(600);
-    assertEquals(600, props.getAnthropicTimeoutSeconds());
+    assertEquals(300, props.getRecipeTimeoutSeconds());
+    props.setRecipeTimeoutSeconds(600);
+    assertEquals(600, props.getRecipeTimeoutSeconds());
   }
 
   @Test

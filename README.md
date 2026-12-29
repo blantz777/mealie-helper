@@ -13,7 +13,7 @@ the page, or the page itself shared from Safari), or from a description. It used
 Browser → GET  /                     → the Recipe Helper page (frontend/, built into the jar)
 Browser → GET  /api/config           → ConfigController  {mealieUrl} for the "Open in Mealie" link
 Browser → POST /api/**               → RecipeController
-                                         ├─ RecipeAnthropicService → router /v1/messages ("brainiac")
+                                         ├─ RecipeWriterService    → router's Ollama gateway /ollama/ultra128/api/chat (the brainiac model)
                                          ├─ VideoFrameService      → ffmpeg + router /v1/chat/completions ("vision")
                                          ├─ WhisperService         → Whisper ASR (cluster.whisper.url)
                                          ├─ VideoDownloadService   → yt-dlp
@@ -57,11 +57,22 @@ Hosts come from `~/ai-env/cluster/cluster.properties` (canonical copy
 | Key | Use |
 |---|---|
 | `mealie.base-url`, `mealie.token` | Mealie instance and its long-lived API token (User menu → Manage Your Profile → API Tokens) |
-| `mealie.anthropic-*` | recipe writing: `${cluster.router.url}/v1/messages`, model `brainiac`, 2000 tokens, 300 s |
+| `mealie.recipe-*` | recipe writing: the brainiac model itself through the router's Ollama gateway (`${cluster.ollama.ultra128.gateway-url}`, `${cluster.model.brainiac}`, its `num_ctx` and thinking level from the cluster file), 4096 tokens, 300 s |
 | `mealie.whisper-base-url` | Whisper ASR webservice |
 | `mealie.yt-dlp-path`, `mealie.ffmpeg-path` | absolute paths (`/opt/homebrew/bin/...`): the launchd PATH has no Homebrew |
 | `mealie.vision-*`, `mealie.max-frames`, `mealie.frames-per-batch` | on-screen text: `${cluster.router.url}/v1/chat/completions`, model `vision`, ≤ 60 frames in batches of 10 |
 | `mealie.image-*` | pictures: the image Ollama, `${cluster.model.image}`, 300 s, size 0 = model default |
+
+### Recipe writing
+
+`RecipeWriterService` asks the model directly (`OllamaChat`, `/ollama/<node>/api/chat` on the
+router's gateway, so the call still waits in the node's line). Until 2026-12-29 it used the
+router's `/v1/messages` with the `brainiac` alias. The router runs a keyword step before any model,
+and a prompt with a verb such as "generate" or "make" and a word such as "photo", "picture" or
+"image" anywhere in it is taken for a request to draw. The recipe prompt always has the verb, so
+any page, caption or transcript that mentioned a photo came back as a painted picture
+("The model's reply was not a recipe: ![...](.../images/generated_....png)"). `mealie.recipe-num-ctx`
+must stay the value the router sends for that model, or Ollama loads the model anew.
 
 ### Pictures
 
@@ -180,13 +191,15 @@ Sheet** on the Mac one.
 
 ### Sharing a video from an app
 
-A third shortcut takes a video post straight from the Facebook, Instagram, TikTok or YouTube app
-(Share → More options → the shortcut). It posts the shared link to `/api/transcribe-url`, the same
-import as pasting the link on the **From a video** tab, so only public posts work.
+A third shortcut takes a video post straight from the Facebook, Instagram, TikTok or YouTube app.
+It posts the shared link to `/api/transcribe-url`, the same import as pasting the link on the
+**From a video** tab, so only public posts work. The page shortcut can't do this: it runs a script
+inside a Safari page, and these apps share only a link. Tried from the Facebook app on 2026-12-29;
+its short share links download fine.
 
 1. Shortcuts → **+** → name it "Save Video to Recipe Helper". In its details (ⓘ) turn on **Show
-   in Share Sheet** and set it to receive **URLs** and **Text** (some apps share a line of text
-   with the link in it; the helper picks the link out).
+   in Share Sheet**; in the Receive block tick **URLs** and **Text** and untick everything else
+   (some apps share a line of text with the link in it; the helper picks the link out).
 2. Add **Get Contents of URL**: URL `http://mini2.blantz.net:8084/api/transcribe-url`, Method
    **POST**, Request Body **JSON** with one **Text** field `url` = Shortcut Input.
 3. Add **Get Dictionary Value**: the value for `open` in Contents of URL.
@@ -194,6 +207,11 @@ import as pasting the link on the **From a video** tab, so only public posts wor
 
 `open` is this page as `/?job=<id>&kind=video`: it shows the video waiting screen (about two
 minutes), then the review form.
+
+In the Facebook app: **Share** on the reel → **More options** (or "More"), which opens the iOS
+share sheet where the shortcut is listed. Facebook's own share panel (Messenger, Copy link) doesn't
+list shortcuts. If it is missing from the iOS sheet, scroll to the end and add it under **Edit
+Actions**.
 
 ## API
 

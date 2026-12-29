@@ -35,7 +35,7 @@ import org.springframework.web.multipart.MultipartFile;
 @DisplayName("RecipeController")
 class RecipeControllerTest {
 
-  @Mock private RecipeAnthropicService anthropicService;
+  @Mock private RecipeWriterService recipeWriter;
   @Mock private MealieService mealieService;
   @Mock private ImageService imageService;
   @Mock private WhisperService whisperService;
@@ -59,7 +59,7 @@ class RecipeControllerTest {
   void setUp() {
     controller =
         new RecipeController(
-            anthropicService,
+            recipeWriter,
             mealieService,
             imageService,
             whisperService,
@@ -87,7 +87,7 @@ class RecipeControllerTest {
   @Test
   @DisplayName("generate success returns 200 with deserialized recipe object")
   void generateSuccess() throws Exception {
-    when(anthropicService.generateRecipeJson("make pasta")).thenReturn("{\"name\":\"Pasta\"}");
+    when(recipeWriter.generateRecipeJson("make pasta")).thenReturn("{\"name\":\"Pasta\"}");
     ResponseEntity<?> response = controller.generate(Map.of("prompt", "make pasta"));
     assertEquals(HttpStatus.OK, response.getStatusCode());
     @SuppressWarnings("unchecked")
@@ -98,7 +98,7 @@ class RecipeControllerTest {
   @Test
   @DisplayName("generate with exception returns 500")
   void generateException() throws Exception {
-    when(anthropicService.generateRecipeJson(anyString()))
+    when(recipeWriter.generateRecipeJson(anyString()))
         .thenThrow(new RuntimeException("Anthropic down"));
     ResponseEntity<?> response = controller.generate(Map.of("prompt", "make pasta"));
     assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
@@ -196,7 +196,7 @@ class RecipeControllerTest {
     Map<String, Object> job = jobResult(controller.transcribe(file));
     assertEquals("error", job.get("status"));
     assertEquals(FriendlyErrors.NO_RECIPE, job.get("error"));
-    verifyNoInteractions(anthropicService);
+    verifyNoInteractions(recipeWriter);
   }
 
   @Test
@@ -206,11 +206,11 @@ class RecipeControllerTest {
         new MockMultipartFile("file", "video.mp4", "video/mp4", new byte[] {1, 2, 3});
     when(whisperService.transcribe(any(), eq("video.mp4"))).thenReturn("mix flour and water");
     when(frameService.describe(any(), eq("video.mp4"))).thenReturn("2 cups flour");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
     Map<String, Object> job = jobResult(controller.transcribe(file));
     assertEquals("done", job.get("status"));
     assertEquals(Map.of("name", "Bread"), job.get("recipe"));
-    verify(anthropicService)
+    verify(recipeWriter)
         .generateRecipeJson(
             RecipeController.buildVideoPrompt(
                 new RecipeController.VideoText("mix flour and water", "2 cups flour", "", "")));
@@ -223,7 +223,7 @@ class RecipeControllerTest {
         new MockMultipartFile("file", "video.mp4", "video/mp4", new byte[] {1, 2, 3});
     when(whisperService.transcribe(any(), anyString())).thenReturn("");
     when(frameService.describe(any(), anyString())).thenReturn("half an onion");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
     assertEquals("done", jobResult(controller.transcribe(file)).get("status"));
   }
 
@@ -275,14 +275,14 @@ class RecipeControllerTest {
     when(videoDownloadService.download("https://fb.com/reel/1")).thenReturn(media("2 eggs"));
     when(whisperService.transcribe(any(), eq("media.mp4"))).thenReturn("whisk the eggs");
     when(frameService.describe(any(), eq("media.mp4"))).thenReturn("fry 2 minutes");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Omelette\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Omelette\"}");
 
     Map<String, Object> job =
         jobResult(controller.transcribeUrl(Map.of("url", " https://fb.com/reel/1 "), base()));
 
     assertEquals("done", job.get("status"));
     assertEquals(Map.of("name", "Omelette", "orgURL", "https://fb.com/reel/1"), job.get("recipe"));
-    verify(anthropicService)
+    verify(recipeWriter)
         .generateRecipeJson(
             RecipeController.buildVideoPrompt(
                 new RecipeController.VideoText(
@@ -295,7 +295,7 @@ class RecipeControllerTest {
     when(videoDownloadService.download(anyString())).thenReturn(media("2 eggs, whisk, fry"));
     when(whisperService.transcribe(any(), anyString())).thenReturn("");
     when(frameService.describe(any(), anyString())).thenReturn("");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Omelette\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Omelette\"}");
 
     Map<String, Object> job =
         jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
@@ -309,7 +309,7 @@ class RecipeControllerTest {
     when(videoDownloadService.download(anyString())).thenReturn(media(""));
     when(whisperService.transcribe(any(), anyString())).thenReturn("");
     when(frameService.describe(any(), anyString())).thenReturn("half an onion");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
 
     Map<String, Object> job =
         jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
@@ -323,7 +323,7 @@ class RecipeControllerTest {
     when(videoDownloadService.download(anyString())).thenReturn(media("1 egg"));
     when(whisperService.transcribe(any(), anyString())).thenReturn("");
     when(frameService.describe(any(), anyString())).thenReturn("");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("[\"not a recipe\"]");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("[\"not a recipe\"]");
 
     Map<String, Object> job =
         jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
@@ -342,7 +342,7 @@ class RecipeControllerTest {
         jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
 
     assertEquals("error", job.get("status"));
-    verifyNoInteractions(anthropicService);
+    verifyNoInteractions(recipeWriter);
   }
 
   @Test
@@ -396,7 +396,7 @@ class RecipeControllerTest {
             java.time.Clock.systemUTC());
     RecipeController c =
         new RecipeController(
-            anthropicService,
+            recipeWriter,
             mealieService,
             imageService,
             whisperService,
@@ -495,7 +495,7 @@ class RecipeControllerTest {
         new MockMultipartFile("file", "video.mp4", "video/mp4", new byte[] {1, 2, 3});
     when(whisperService.transcribe(any(), anyString())).thenReturn("chop the onion");
     when(frameService.describe(any(), anyString())).thenReturn(" ");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
     assertEquals("done", jobResult(controller.transcribe(file)).get("status"));
   }
 
@@ -505,7 +505,7 @@ class RecipeControllerTest {
     when(videoDownloadService.download(anyString())).thenReturn(media(""));
     when(whisperService.transcribe(any(), anyString())).thenReturn("chop the onion");
     when(frameService.describe(any(), anyString())).thenReturn("");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
 
     Map<String, Object> job =
         jobResult(controller.transcribeUrl(Map.of("url", "https://fb.com/reel/1"), base()));
@@ -530,7 +530,7 @@ class RecipeControllerTest {
     when(videoDownloadService.download("https://fb.com/reel/1")).thenReturn(media("flour"));
     when(whisperService.transcribe(any(), anyString())).thenReturn("");
     when(frameService.describe(any(), anyString())).thenReturn("");
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
 
     ResponseEntity<?> response =
         controller.transcribeUrl(Map.of("url", "Look at this! https://fb.com/reel/1 yum"), base());
@@ -585,7 +585,7 @@ class RecipeControllerTest {
             "slug", "my pasta",
             "open", "http://mealie:9925/g/home/r/my%20pasta"),
         response.getBody());
-    verifyNoInteractions(anthropicService);
+    verifyNoInteractions(recipeWriter);
   }
 
   @Test
@@ -596,7 +596,7 @@ class RecipeControllerTest {
             + "<p>2 cups flour</p><footer>About us</footer></body></html>";
     when(mealieService.importFromHtml(html, "https://site.example/r"))
         .thenThrow(new IllegalStateException("No recipe found in the page's HTML"));
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
 
     ResponseEntity<?> response =
         controller.importPage(
@@ -609,7 +609,7 @@ class RecipeControllerTest {
     Map<String, Object> job = jobResult(response);
     assertEquals("done", job.get("status"));
     assertEquals(Map.of("name", "Bread", "orgURL", "https://site.example/r"), job.get("recipe"));
-    verify(anthropicService)
+    verify(recipeWriter)
         .generateRecipeJson(
             RecipeController.buildTextPrompt("a web page", " Best Bread ", "2 cups flour"));
   }
@@ -625,14 +625,14 @@ class RecipeControllerTest {
                 Map.of("html", "<html><body><script>1</script></body></html>"), base()));
     assertEquals("error", job.get("status"));
     assertEquals(FriendlyErrors.NO_RECIPE_TEXT, job.get("error"));
-    verifyNoInteractions(anthropicService);
+    verifyNoInteractions(recipeWriter);
   }
 
   @Test
   @DisplayName("importPage job reports the page message when the recipe can't be written")
   void importPageModelFails() throws Exception {
     when(mealieService.importFromHtml(anyString(), isNull())).thenThrow(new RuntimeException("no"));
-    when(anthropicService.generateRecipeJson(anyString())).thenThrow(new RuntimeException("odd"));
+    when(recipeWriter.generateRecipeJson(anyString())).thenThrow(new RuntimeException("odd"));
     Map<String, Object> job =
         jobResult(controller.importPage(Map.of("html", "<p>flour</p>", "url", "nope"), base()));
     assertEquals(RecipeController.PAGE_FAILED, job.get("error"));
@@ -659,7 +659,7 @@ class RecipeControllerTest {
     assertEquals(
         Map.of("status", "saved", "slug", "soup", "open", "http://mealie:9925/g/home/r/soup"),
         response.getBody());
-    verifyNoInteractions(anthropicService);
+    verifyNoInteractions(recipeWriter);
   }
 
   @Test
@@ -682,7 +682,7 @@ class RecipeControllerTest {
   @DisplayName("importPage reads the text when Mealie refuses the embedded recipe too")
   void importPageEmbeddedRecipeRefused() throws Exception {
     when(mealieService.importFromHtml(anyString(), isNull())).thenThrow(new RuntimeException("no"));
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Soup\"}");
 
     Map<String, Object> job = jobResult(controller.importPage(Map.of("html", LD_PAGE), base()));
 
@@ -695,7 +695,7 @@ class RecipeControllerTest {
   @DisplayName("a reply that is not JSON ends the job with the reply kept in the detail")
   void importPageReplyNotJson() throws Exception {
     when(mealieService.importFromHtml(anyString(), isNull())).thenThrow(new RuntimeException("no"));
-    when(anthropicService.generateRecipeJson(anyString()))
+    when(recipeWriter.generateRecipeJson(anyString()))
         .thenReturn("!I found no recipe here")
         .thenReturn("!" + "x".repeat(600));
     Map<String, Object> job =
@@ -757,7 +757,7 @@ class RecipeControllerTest {
     MockMultipartFile file =
         new MockMultipartFile(
             "file", "r.pdf", "application/pdf", RecipeTextTest.pdf("2 cups flour"));
-    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
+    when(recipeWriter.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
 
     ResponseEntity<?> response = controller.importPdf(file, base());
 
@@ -767,7 +767,7 @@ class RecipeControllerTest {
     Map<String, Object> job = jobResult(response);
     assertEquals("done", job.get("status"));
     assertEquals(Map.of("name", "Bread"), job.get("recipe"));
-    verify(anthropicService)
+    verify(recipeWriter)
         .generateRecipeJson(RecipeController.buildTextPrompt("a PDF", null, "2 cups flour"));
   }
 
@@ -782,7 +782,7 @@ class RecipeControllerTest {
         new MockMultipartFile("file", "r.pdf", "application/pdf", new byte[] {1, 2, 3});
     assertEquals(
         FriendlyErrors.NOT_A_PDF, jobResult(controller.importPdf(junk, base())).get("error"));
-    verifyNoInteractions(anthropicService);
+    verifyNoInteractions(recipeWriter);
   }
 
   @Test
@@ -790,7 +790,7 @@ class RecipeControllerTest {
   void importPdfModelFails() throws Exception {
     MockMultipartFile file =
         new MockMultipartFile("file", "r.pdf", "application/pdf", RecipeTextTest.pdf("flour"));
-    when(anthropicService.generateRecipeJson(anyString())).thenThrow(new RuntimeException("odd"));
+    when(recipeWriter.generateRecipeJson(anyString())).thenThrow(new RuntimeException("odd"));
     assertEquals(
         RecipeController.PDF_FAILED, jobResult(controller.importPdf(file, base())).get("error"));
   }

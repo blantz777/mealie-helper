@@ -18,20 +18,19 @@ package net.blantz.mealiehelper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
-import net.blantz.cloudchat.AnthropicMessagesChatProvider;
 import net.blantz.cloudchat.CloudChatProvider;
 import net.blantz.cloudchat.CloudChatRequest;
 import net.blantz.cloudchat.CloudHttp;
 import org.springframework.stereotype.Service;
 
 /**
- * Generates complete recipe JSON from a free-text description by calling an Anthropic-compatible
- * endpoint (typically the {@code brainiac} route on this router itself) with a strict JSON-only
- * prompt template.
+ * Generates complete recipe JSON from a free-text description (or a video's, page's or PDF's text)
+ * by asking the cluster's strong model directly, through the router's Ollama gateway ({@link
+ * OllamaChat} says why not through the router's chat routes), with a strict JSON-only prompt
+ * template.
  */
 @Service
-public class RecipeAnthropicService {
+public class RecipeWriterService {
 
   private static final String USER_TEMPLATE =
       """
@@ -60,26 +59,25 @@ public class RecipeAnthropicService {
   private final CloudChatProvider provider;
 
   /**
-   * Creates the service with the Anthropic connection properties and shared Jackson mapper.
+   * Creates the service with the model's connection properties and shared Jackson mapper.
    *
-   * @param props Anthropic endpoint URL, API key, model, and max-tokens, bound from {@code
-   *     mealie.*} properties
+   * @param props gateway URL, model, context window, thinking level, max-tokens and timeout, bound
+   *     from {@code mealie.recipe-*} properties
    * @param objectMapper shared Jackson mapper
    */
-  public RecipeAnthropicService(MealieProperties props, ObjectMapper objectMapper) {
+  public RecipeWriterService(MealieProperties props, ObjectMapper objectMapper) {
     this.props = props;
     this.provider =
-        new AnthropicMessagesChatProvider(
-            "Anthropic API",
-            props.getAnthropicUrl(),
-            props.getAnthropicApiKey(),
-            Duration.ofSeconds(props.getAnthropicTimeoutSeconds()),
-            Map.of(),
+        new OllamaChat(
+            props.getRecipeGatewayUrl(),
+            props.getRecipeNumCtx(),
+            props.getRecipeThink(),
+            Duration.ofSeconds(props.getRecipeTimeoutSeconds()),
             new CloudHttp(objectMapper));
   }
 
   /**
-   * Asks the configured Anthropic-compatible endpoint to generate a complete recipe as JSON.
+   * Asks the configured model to generate a complete recipe as JSON.
    *
    * @param prompt free-text description of the recipe to generate (or a video/audio transcript)
    * @return the recipe as a raw JSON object string, with any prose or markdown fences stripped
@@ -89,8 +87,8 @@ public class RecipeAnthropicService {
     String text =
         provider.answer(
             CloudChatRequest.of(
-                    props.getAnthropicModel(), null, List.of(), USER_TEMPLATE.formatted(prompt))
-                .withMaxTokens(props.getAnthropicMaxTokens()));
+                    props.getRecipeModel(), null, List.of(), USER_TEMPLATE.formatted(prompt))
+                .withMaxTokens(props.getRecipeMaxTokens()));
     return extractJson(text);
   }
 
