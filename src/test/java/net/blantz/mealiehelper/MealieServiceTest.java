@@ -97,7 +97,10 @@ class MealieServiceTest {
   @Test
   @DisplayName("importFromHtml sends the HTML and the page address, returns the slug")
   void importFromHtmlSuccess() throws Exception {
-    stubHtmlImport("{\"recipeIngredient\":[{\"note\":\"flour\"}],\"recipeInstructions\":[]}", 200);
+    stubHtmlImport(
+        "{\"recipeIngredient\":[{\"note\":\"flour\"}],"
+            + "\"recipeInstructions\":[{\"text\":\"Mix\"}]}",
+        200);
 
     assertEquals("my-pasta", service.importFromHtml("<html>r</html>", "https://site.example/r"));
 
@@ -116,9 +119,12 @@ class MealieServiceTest {
   }
 
   @Test
-  @DisplayName("importFromHtml without an address sends none; steps alone count as a recipe")
+  @DisplayName("importFromHtml without an address sends none")
   void importFromHtmlNoUrl() throws Exception {
-    stubHtmlImport("{\"recipeIngredient\":[],\"recipeInstructions\":[{\"text\":\"Boil\"}]}", 200);
+    stubHtmlImport(
+        "{\"recipeIngredient\":[{\"note\":\"\",\"display\":\"2 eggs\"}],"
+            + "\"recipeInstructions\":[{\"text\":\"Boil\"}]}",
+        200);
 
     assertEquals("my-pasta", service.importFromHtml("<html>r</html>", null));
 
@@ -142,6 +148,53 @@ class MealieServiceTest {
     wireMock.verify(
         deleteRequestedFor(urlEqualTo("/api/recipes/my-pasta"))
             .withHeader("Authorization", equalTo("Bearer test-token")));
+  }
+
+  @Test
+  @DisplayName("importFromHtml deletes a recipe holding only Mealie's 'Could not detect' stand-ins")
+  void importFromHtmlUndetected() {
+    stubHtmlImport(
+        "{\"recipeIngredient\":[{\"note\":\"Could not detect ingredients\","
+            + "\"display\":\"Could not detect ingredients\"}],"
+            + "\"recipeInstructions\":[{\"text\":\"Could not detect instructions\"}]}",
+        200);
+
+    assertThrows(IllegalStateException.class, () -> service.importFromHtml("<html/>", null));
+    wireMock.verify(deleteRequestedFor(urlEqualTo("/api/recipes/my-pasta")));
+  }
+
+  @Test
+  @DisplayName("importFromHtml deletes a recipe with ingredients but no steps, or steps but none")
+  void importFromHtmlHalfRecipe() {
+    stubHtmlImport(
+        "{\"recipeIngredient\":[{\"note\":\"flour\"}],"
+            + "\"recipeInstructions\":[{\"text\":\"Could not detect instructions\"}]}",
+        200);
+    assertThrows(IllegalStateException.class, () -> service.importFromHtml("<html/>", null));
+    stubHtmlImport("{\"recipeIngredient\":[],\"recipeInstructions\":[{\"text\":\"Boil\"}]}", 200);
+    assertThrows(IllegalStateException.class, () -> service.importFromHtml("<html/>", null));
+    wireMock.verify(2, deleteRequestedFor(urlEqualTo("/api/recipes/my-pasta")));
+  }
+
+  @Test
+  @DisplayName("hasRealEntry reads the first key with text and ignores stand-ins and odd entries")
+  void hasRealEntry() {
+    java.util.Map<String, Object> standIn =
+        java.util.Map.of("note", " COULD NOT DETECT ingredients");
+    java.util.Map<String, Object> real = java.util.Map.of("note", " ", "display", "2 eggs");
+    // The stand-in in the first key with text decides; a later key is not consulted.
+    java.util.Map<String, Object> shadowed =
+        java.util.Map.of("note", "Could not detect ingredients", "display", "2 eggs");
+    assertFalse(MealieService.hasRealEntry(null, "note"));
+    assertFalse(MealieService.hasRealEntry("flour", "note"));
+    assertFalse(MealieService.hasRealEntry(java.util.List.of(), "note"));
+    assertFalse(MealieService.hasRealEntry(java.util.List.of("flour", 3), "note"));
+    assertFalse(MealieService.hasRealEntry(java.util.List.of(standIn), "note", "display"));
+    assertFalse(MealieService.hasRealEntry(java.util.List.of(shadowed), "note", "display"));
+    assertFalse(MealieService.hasRealEntry(java.util.List.of(java.util.Map.of("note", 7)), "note"));
+    assertFalse(MealieService.hasRealEntry(java.util.List.of(real), "note"));
+    assertTrue(MealieService.hasRealEntry(java.util.List.of(real), "note", "display"));
+    assertTrue(MealieService.hasRealEntry(java.util.List.of(standIn, real), "note", "display"));
   }
 
   @Test

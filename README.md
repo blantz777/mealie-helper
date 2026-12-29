@@ -104,9 +104,10 @@ sign-in page. Two ways round it, both using what the reader's own browser alread
 **Share shortcut** (`POST /api/import-page`). A Shortcut run from Safari's share sheet reads the
 page inside the signed-in tab and posts its HTML here. `MealieService.importFromHtml` hands it to
 Mealie's own scraper (`/api/recipes/create/html-or-json`, no fetch), which saves it like a link
-import. Mealie's last-resort scraper saves any page with a title as a recipe with no ingredients
-and no steps; such a result is deleted again. Then, or when Mealie refuses the page, a job writes
-the recipe from the page's text (`RecipeText.fromHtml`: body text without scripts, menus, headers,
+import. Mealie's last-resort scraper saves any page with a title as a recipe whose ingredients
+and steps are "Could not detect ..." stand-ins (so does a page whose embedded recipe data is
+malformed); a result without real ingredients and real steps is deleted again. Then, or when
+Mealie refuses the page, a job writes the recipe from the page's text (`RecipeText.fromHtml`: body text without scripts, menus, headers,
 footers and forms) for review. The reply's `open` is the address to show next: the saved recipe in
 Mealie, or this page as `/?job=<id>`, which waits for the job and opens the review form.
 

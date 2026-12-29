@@ -113,9 +113,11 @@ public class MealieService {
    * Imports a recipe into Mealie from page HTML the caller already holds (a page behind a login,
    * sent from the reader's own browser), using Mealie's scraper without Mealie fetching anything.
    *
-   * <p>Mealie's last-resort scraper accepts any page with a title and saves a recipe with no
-   * ingredients and no steps. Such a result is deleted again and reported as a failure, so the
-   * caller can fall back to reading the page text.
+   * <p>Mealie's last-resort scraper accepts any page with a title and saves a recipe whose only
+   * ingredient is "Could not detect ingredients" and whose only step is "Could not detect
+   * instructions" (a page whose embedded recipe data is malformed ends up the same way). A result
+   * without real ingredients or without real steps is deleted again and reported as a failure, so
+   * the caller can fall back to reading the page text.
    *
    * @param html the page's HTML
    * @param url the page's address, saved as the recipe's source; {@code null} when unknown
@@ -154,8 +156,8 @@ public class MealieService {
   }
 
   /**
-   * Whether the saved recipe has at least one ingredient or step. A recipe that can't be read back
-   * counts as having content: it is left alone rather than deleted on a guess.
+   * Whether the saved recipe has at least one real ingredient and one real step. A recipe that
+   * can't be read back counts as having content: it is left alone rather than deleted on a guess.
    */
   @SuppressWarnings("unchecked")
   private boolean hasContent(String slug) {
@@ -172,16 +174,38 @@ public class MealieService {
         return true;
       }
       Map<String, Object> recipe = objectMapper.readValue(resp.body(), Map.class);
-      return nonEmptyList(recipe.get("recipeIngredient"))
-          || nonEmptyList(recipe.get("recipeInstructions"));
+      return hasRealEntry(recipe.get("recipeIngredient"), "note", "display")
+          && hasRealEntry(recipe.get("recipeInstructions"), "text");
     } catch (Exception e) {
       log.warn("MealieService.hasContent: could not read slug={}: {}", slug, e.getMessage());
       return true;
     }
   }
 
-  private static boolean nonEmptyList(@Nullable Object value) {
-    return value instanceof List<?> list && !list.isEmpty();
+  /** What Mealie writes in place of ingredients or steps it could not find. */
+  private static final String UNDETECTED = "could not detect";
+
+  /**
+   * Whether {@code value} is a list with an entry whose text (the first of {@code keys} that holds
+   * any) is something other than Mealie's "Could not detect ..." stand-in.
+   */
+  static boolean hasRealEntry(@Nullable Object value, String... keys) {
+    if (!(value instanceof List<?> list)) {
+      return false;
+    }
+    for (Object entry : list) {
+      if (entry instanceof Map<?, ?> map) {
+        for (String key : keys) {
+          if (map.get(key) instanceof String text && !text.isBlank()) {
+            if (!text.strip().toLowerCase(Locale.ROOT).startsWith(UNDETECTED)) {
+              return true;
+            }
+            break;
+          }
+        }
+      }
+    }
+    return false;
   }
 
   /**
