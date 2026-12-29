@@ -124,7 +124,7 @@ PDF has none and is refused with a plain message. No source link is kept.
 Both hand the model at most 24,000 characters and tell it to keep the names, amounts and steps as
 written.
 
-### Setting up the shortcut (iPhone, iPad or Mac)
+### Setting up the shortcut (iPhone or iPad)
 
 The helper is only on the home network, so the shortcut works on home Wi-Fi.
 
@@ -152,6 +152,31 @@ The first run asks to allow the shortcut on that website; Settings → Shortcuts
 For PDFs from the share sheet, a second shortcut that receives **PDFs**: **Get Contents of URL**
 to `http://mini2.blantz.net:8084/api/import-pdf`, Method **POST**, Request Body **Form** with a
 **File** field named `file` = Shortcut Input, then steps 4 and 5.
+
+### Setting up the shortcut on a Mac
+
+The iPhone/iPad shortcut syncs to the Mac but can't be used there: "Run JavaScript on Web Page"
+and the "Safari web pages" input exist only on iOS and iPadOS, and Safari on the Mac shares a
+plain link. The Mac needs its own shortcut, which reads the front Safari tab and is run by keyboard
+shortcut or Spotlight rather than from the Share menu.
+
+1. Safari → Settings → Developer: turn on **Allow JavaScript from Apple Events**.
+2. Shortcuts → **+** → name it "Save to Recipe Helper (Mac)".
+3. Add **Run JavaScript on Active Safari Tab** with the same script as above (it must end by
+   calling `completion(...)`; a `return` fails with "script must call completion(result) when
+   finished").
+4. Add the same three actions as on the iPad: **Get Contents of URL** (`.../api/import-page`,
+   **POST**, `Content-Type` = `application/json`, Request Body **File** = the JavaScript result),
+   **Get Dictionary Value** for `open`, **Open URLs**.
+5. In its details (ⓘ): **Add Keyboard Shortcut**, or leave **Show in Spotlight** on and run it by
+   name (⌘Space). There is no "Pin in Menu Bar" on that screen in macOS 27.
+
+Run it with the recipe as the front Safari tab. The first run asks to let the shortcut control
+Safari.
+
+Both shortcuts show in every device's library (they sync through iCloud). To keep each out of the
+way where it doesn't work: turn off **Show in Spotlight** on the iPad one and **Show in Share
+Sheet** on the Mac one.
 
 ### Sharing a video from an app
 
