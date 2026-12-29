@@ -80,6 +80,20 @@ class RecipeJobServiceTest {
   }
 
   @Test
+  @DisplayName("a job submitted with its own fallback message reports that one")
+  void jobErrorOwnFallback() {
+    RecipeJobService service = new RecipeJobService(new DirectExecutorService(), Clock.systemUTC());
+    String id =
+        service.submit(
+            () -> {
+              throw new IllegalStateException("odd");
+            },
+            "Page failed");
+
+    assertEquals("Page failed", service.get(id).orElseThrow().error());
+  }
+
+  @Test
   @DisplayName("exception without a message falls back to its toString")
   void jobErrorNoMessage() {
     RecipeJobService service = new RecipeJobService(new DirectExecutorService(), Clock.systemUTC());

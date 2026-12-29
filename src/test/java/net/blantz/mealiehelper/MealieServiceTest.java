@@ -81,6 +81,91 @@ class MealieServiceTest {
     assertThrows(RuntimeException.class, () -> service.importFromUrl("https://example.com/r"));
   }
 
+  // ── importFromHtml ─────────────────────────────────────────────────────────
+
+  private void stubHtmlImport(String recipeJson, int getStatus) {
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes/create/html-or-json"))
+            .willReturn(aResponse().withStatus(201).withBody("\"my-pasta\"")));
+    wireMock.stubFor(
+        get(urlEqualTo("/api/recipes/my-pasta"))
+            .willReturn(aResponse().withStatus(getStatus).withBody(recipeJson)));
+    wireMock.stubFor(
+        delete(urlEqualTo("/api/recipes/my-pasta")).willReturn(aResponse().withStatus(200)));
+  }
+
+  @Test
+  @DisplayName("importFromHtml sends the HTML and the page address, returns the slug")
+  void importFromHtmlSuccess() throws Exception {
+    stubHtmlImport("{\"recipeIngredient\":[{\"note\":\"flour\"}],\"recipeInstructions\":[]}", 200);
+
+    assertEquals("my-pasta", service.importFromHtml("<html>r</html>", "https://site.example/r"));
+
+    wireMock.verify(
+        postRequestedFor(urlEqualTo("/api/recipes/create/html-or-json"))
+            .withHeader("Authorization", equalTo("Bearer test-token"))
+            .withHeader("Content-Type", equalTo("application/json"))
+            .withRequestBody(
+                equalToJson(
+                    "{\"data\":\"<html>r</html>\",\"url\":\"https://site.example/r\","
+                        + "\"includeCategories\":true,\"includeTags\":true}")));
+    wireMock.verify(
+        getRequestedFor(urlEqualTo("/api/recipes/my-pasta"))
+            .withHeader("Authorization", equalTo("Bearer test-token")));
+    wireMock.verify(0, deleteRequestedFor(urlEqualTo("/api/recipes/my-pasta")));
+  }
+
+  @Test
+  @DisplayName("importFromHtml without an address sends none; steps alone count as a recipe")
+  void importFromHtmlNoUrl() throws Exception {
+    stubHtmlImport("{\"recipeIngredient\":[],\"recipeInstructions\":[{\"text\":\"Boil\"}]}", 200);
+
+    assertEquals("my-pasta", service.importFromHtml("<html>r</html>", null));
+
+    wireMock.verify(
+        postRequestedFor(urlEqualTo("/api/recipes/create/html-or-json"))
+            .withRequestBody(
+                equalToJson(
+                    "{\"data\":\"<html>r</html>\",\"includeCategories\":true,"
+                        + "\"includeTags\":true}")));
+  }
+
+  @Test
+  @DisplayName("importFromHtml deletes a recipe saved with no ingredients and no steps")
+  void importFromHtmlEmptyRecipe() {
+    stubHtmlImport("{\"recipeIngredient\":[],\"recipeInstructions\":null}", 200);
+
+    IllegalStateException e =
+        assertThrows(IllegalStateException.class, () -> service.importFromHtml("<html/>", null));
+
+    assertEquals("No recipe found in the page's HTML", e.getMessage());
+    wireMock.verify(
+        deleteRequestedFor(urlEqualTo("/api/recipes/my-pasta"))
+            .withHeader("Authorization", equalTo("Bearer test-token")));
+  }
+
+  @Test
+  @DisplayName("importFromHtml keeps a recipe it can't read back")
+  void importFromHtmlUnreadable() throws Exception {
+    stubHtmlImport("oops", 500);
+    assertEquals("my-pasta", service.importFromHtml("<html/>", null));
+    stubHtmlImport("not json", 200);
+    assertEquals("my-pasta", service.importFromHtml("<html/>", null));
+    wireMock.verify(0, deleteRequestedFor(urlEqualTo("/api/recipes/my-pasta")));
+  }
+
+  @Test
+  @DisplayName("importFromHtml non-2xx throws with Mealie's status and body")
+  void importFromHtmlNon2xx() {
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes/create/html-or-json"))
+            .willReturn(aResponse().withStatus(400).withBody("bad recipe data")));
+
+    RuntimeException e =
+        assertThrows(RuntimeException.class, () -> service.importFromHtml("<html/>", null));
+    assertEquals("Mealie API error (400): bad recipe data", e.getMessage());
+  }
+
   // ── saveRecipe ─────────────────────────────────────────────────────────────
 
   /** Stub the pre-save search to return no conflicting recipes. */

@@ -2,8 +2,8 @@
 
 A small Spring Boot service (port `cluster.mealie-helper.port`, 8084) with a phone-first page for
 getting recipes into the self-hosted [Mealie](https://mealie.io) cookbook on the Synology
-(`mealie.base-url`): from a cooking video (link or file), from a recipe website, or from a
-description. It used to live inside Ai-router (`net.blantz.airouter.mealie`, served at
+(`mealie.base-url`): from a cooking video (link or file), from a recipe website (a link, a PDF of
+the page, or the page itself shared from Safari), or from a description. It used to live inside Ai-router (`net.blantz.airouter.mealie`, served at
 `/mealie`); it moved out in 2026-11 the same way Spock did. The router now only redirects its old
 `/mealie` address here.
 
@@ -90,10 +90,62 @@ the recipe prompt:
    naming hint. The link is saved as the recipe's `orgURL`.
 
 Video imports run as background jobs (`RecipeJobService`): `/api/transcribe` and
-`/api/transcribe-url` return `202 {jobId}`, the page polls `GET /api/jobs/{id}` every 3 s
+`/api/transcribe-url` (and `/api/import-pdf`, and `/api/import-page` when it falls back to the
+page's text) return `202 {jobId}`, the page polls `GET /api/jobs/{id}` every 3 s
 (`running` → `done` with `recipe`, or `error`), and finished jobs are kept for an hour. A running
 job and an unsaved draft are kept in `localStorage`, so locking the phone or reloading carries on.
 Only public posts work (private Facebook posts fail with yt-dlp's login error).
+
+## Pages behind a sign-in
+
+Mealie fetches a link itself, so a recipe on a site that needs an account comes back as the
+sign-in page. Two ways round it, both using what the reader's own browser already shows:
+
+**Share shortcut** (`POST /api/import-page`). A Shortcut run from Safari's share sheet reads the
+page inside the signed-in tab and posts its HTML here. `MealieService.importFromHtml` hands it to
+Mealie's own scraper (`/api/recipes/create/html-or-json`, no fetch), which saves it like a link
+import. Mealie's last-resort scraper saves any page with a title as a recipe with no ingredients
+and no steps; such a result is deleted again. Then, or when Mealie refuses the page, a job writes
+the recipe from the page's text (`RecipeText.fromHtml`: body text without scripts, menus, headers,
+footers and forms) for review. The reply's `open` is the address to show next: the saved recipe in
+Mealie, or this page as `/?job=<id>`, which waits for the job and opens the review form.
+
+**PDF** (`POST /api/import-pdf`, "Choose a PDF of the recipe" on the **From a website** tab).
+Print the page to a PDF and choose the file; a job reads its text (`RecipeText.fromPdf`, PDFBox,
+first 30 pages) and writes the recipe for review. Only text is read: a scan or photo saved as a
+PDF has none and is refused with a plain message. No source link is kept.
+
+Both hand the model at most 24,000 characters and tell it to keep the names, amounts and steps as
+written.
+
+### Setting up the shortcut (iPhone, iPad or Mac)
+
+The helper is only on the home network, so the shortcut works on home Wi-Fi.
+
+1. Shortcuts → **+** → name it "Save to Recipe Helper". In its details (ⓘ) turn on **Show in
+   Share Sheet** and set it to receive **Safari web pages** only.
+2. Add **Run JavaScript on Web Page** (input: Shortcut Input) with:
+
+   ```js
+   completion(JSON.stringify({
+     url: location.href,
+     title: document.title,
+     html: document.documentElement.outerHTML
+   }));
+   ```
+
+3. Add **Get Contents of URL**: URL `http://mini2.blantz.net:8084/api/import-page`, Method
+   **POST**, Header `Content-Type` = `application/json`, Request Body **File** = the JavaScript
+   result.
+4. Add **Get Dictionary Value**: the value for `open` in Contents of URL.
+5. Add **Open URLs** with that value.
+
+The first run asks to allow the shortcut on that website; Settings → Shortcuts → Advanced →
+**Allow Running Scripts** must be on. It only appears when sharing from Safari.
+
+For PDFs from the share sheet, a second shortcut that receives **PDFs**: **Get Contents of URL**
+to `http://mini2.blantz.net:8084/api/import-pdf`, Method **POST**, Request Body **Form** with a
+**File** field named `file` = Shortcut Input, then steps 4 and 5.
 
 ## API
 
@@ -102,6 +154,8 @@ Only public posts work (private Facebook posts fail with yt-dlp's login error).
 | `GET` | `/api/config` | `{mealieUrl}` |
 | `POST` | `/api/generate` | `{prompt}` → recipe JSON for review |
 | `POST` | `/api/import-url` | `{url}` → Mealie scrapes and saves it → `{slug}` |
+| `POST` | `/api/import-page` | `{html, url?, title?}` → `200 {status: "saved", slug, open}` or `202 {status: "working", jobId, open}` |
+| `POST` | `/api/import-pdf` | multipart `file` → `202 {status: "working", jobId, open}` |
 | `POST` | `/api/transcribe` | multipart `file` → `202 {jobId}` |
 | `POST` | `/api/transcribe-url` | `{url}` → `202 {jobId}` |
 | `GET` | `/api/jobs/{id}` | `running` / `done` + `recipe` / `error` + `detail`; 404 when unknown |

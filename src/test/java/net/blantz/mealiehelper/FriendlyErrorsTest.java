@@ -57,6 +57,12 @@ class FriendlyErrorsTest {
         FriendlyErrors.NO_RECIPE,
         explain(new IllegalStateException("No speech or on-screen text found in the video")));
     assertEquals(
+        FriendlyErrors.NO_RECIPE_TEXT,
+        explain(new IllegalStateException("No recipe text found in the PDF")));
+    assertEquals(
+        FriendlyErrors.NOT_A_PDF,
+        explain(new IllegalArgumentException("Not a PDF that can be read: bad header")));
+    assertEquals(
         FriendlyErrors.NEEDS_NAME,
         explain(new IllegalArgumentException("Recipe must have a name")));
   }

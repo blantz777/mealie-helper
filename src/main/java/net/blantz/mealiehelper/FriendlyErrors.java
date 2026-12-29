@@ -37,6 +37,10 @@ final class FriendlyErrors {
   static final String TOO_SLOW = "This took too long. Please try again in a few minutes.";
   static final String NO_RECIPE =
       "We couldn't find a recipe in this video. Nothing was said or written on screen.";
+  static final String NO_RECIPE_TEXT =
+      "We couldn't find any recipe text in that. If it's a scan or a photo, the words can't be"
+          + " read yet.";
+  static final String NOT_A_PDF = "That file isn't a PDF we can open. Please try a different one.";
   static final String HELPER_DOWN =
       "The recipe helper isn't responding right now. Please try again in a few minutes.";
   static final String COOKBOOK_DOWN =
@@ -93,6 +97,12 @@ final class FriendlyErrors {
     }
     if (msg.startsWith("no speech")) {
       return NO_RECIPE;
+    }
+    if (msg.startsWith("no recipe text")) {
+      return NO_RECIPE_TEXT;
+    }
+    if (msg.startsWith("not a pdf")) {
+      return NOT_A_PDF;
     }
     if (msg.contains("must have a name")) {
       return NEEDS_NAME;

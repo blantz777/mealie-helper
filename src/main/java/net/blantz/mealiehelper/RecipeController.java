@@ -16,6 +16,9 @@
 package net.blantz.mealiehelper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -30,6 +33,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.util.UriUtils;
 
 /**
  * REST endpoints backing the Mealie recipe-import UI: AI recipe generation from a text prompt or
@@ -46,6 +51,11 @@ public class RecipeController {
   static final String IMPORT_FAILED =
       "Your cookbook couldn't read a recipe from that page. If it's a video post, use the video"
           + " option instead.";
+  static final String PAGE_FAILED =
+      "We couldn't get a recipe from that page. Please try again, or save the page as a PDF and"
+          + " use that instead.";
+  static final String PDF_FAILED =
+      "We couldn't get a recipe from that PDF. Please try again, or try a different file.";
   static final String UPLOAD_FAILED = "We couldn't read that file. Please try a different one.";
   static final String IMAGE_FAILED = "We couldn't make a picture this time. You can try again.";
   static final String SAVE_FAILED = "We couldn't save to your cookbook. Please try again.";
@@ -58,6 +68,7 @@ public class RecipeController {
   private final RecipeJobService jobService;
   private final VideoFrameService frameService;
   private final ObjectMapper objectMapper;
+  private final String mealieUrl;
 
   /**
    * Creates the controller with all services required to generate, import, illustrate, and save
@@ -71,7 +82,10 @@ public class RecipeController {
    * @param jobService runs long video imports in the background
    * @param frameService reads on-screen text and visible ingredients from video frames
    * @param objectMapper shared Jackson mapper
+   * @param props the Mealie address, for links to a saved recipe
    */
+  // One collaborator per import source; a holder object would only hide them.
+  @SuppressWarnings("PMD.ExcessiveParameterList")
   public RecipeController(
       RecipeAnthropicService anthropicService,
       MealieService mealieService,
@@ -80,7 +94,8 @@ public class RecipeController {
       VideoDownloadService videoDownloadService,
       RecipeJobService jobService,
       VideoFrameService frameService,
-      ObjectMapper objectMapper) {
+      ObjectMapper objectMapper,
+      MealieProperties props) {
     this.anthropicService = anthropicService;
     this.mealieService = mealieService;
     this.imageService = imageService;
@@ -89,6 +104,7 @@ public class RecipeController {
     this.jobService = jobService;
     this.frameService = frameService;
     this.objectMapper = objectMapper;
+    this.mealieUrl = props.getBaseUrl().replaceAll("/+$", "");
   }
 
   /**
@@ -135,6 +151,128 @@ public class RecipeController {
   }
 
   /**
+   * Imports a recipe from page HTML sent by the reader's own browser (the Share shortcut), for
+   * pages Mealie can't fetch itself because they need a login.
+   *
+   * <p>Mealie's scraper gets the HTML first and saves the recipe straight away, as {@link
+   * #importUrl} does. If it finds no recipe, a background job writes one from the page's text for
+   * review. Either way the reply carries an {@code "open"} address for the shortcut to show next:
+   * the saved recipe in Mealie, or this page waiting on the job.
+   *
+   * @param body request body with {@code "html"} (required) and optional {@code "url"} and {@code
+   *     "title"} of the page
+   * @param base this service's own address as the caller reached it
+   * @return 200 with {@code status: "saved"}, {@code slug} and {@code open}; 202 with {@code
+   *     status: "working"}, {@code jobId} and {@code open}; or 400 if {@code html} is missing/blank
+   */
+  @PostMapping("/import-page")
+  public ResponseEntity<?> importPage(
+      @RequestBody Map<String, String> body, UriComponentsBuilder base) {
+    String html = body.get("html");
+    if (html == null || html.isBlank()) {
+      return ResponseEntity.badRequest().body(Map.of("error", "html is required"));
+    }
+    String url = httpUrlOrNull(body.get("url"));
+    String title = body.get("title");
+    try {
+      String slug = mealieService.importFromHtml(html, url);
+      String open =
+          mealieUrl + "/g/home/r/" + UriUtils.encodePathSegment(slug, StandardCharsets.UTF_8);
+      return ResponseEntity.ok(Map.of("status", "saved", "slug", slug, "open", open));
+    } catch (Exception e) {
+      log.info("Mealie read no recipe from the page, reading its text: {}", detailOf(e));
+    }
+    String jobId =
+        jobService.submit(
+            () -> {
+              String text = RecipeText.fromHtml(html);
+              if (text.isBlank()) {
+                throw new IllegalStateException("No recipe text found in the page");
+              }
+              return recipeFrom(buildTextPrompt("a web page", title, text), url);
+            },
+            PAGE_FAILED);
+    return ResponseEntity.accepted()
+        .body(Map.of("status", "working", "jobId", jobId, "open", jobPage(base, jobId)));
+  }
+
+  /**
+   * Starts a background job that reads an uploaded PDF (for example a recipe page printed to a
+   * file) and writes a recipe from its text. Poll {@link #job(String)} for the result.
+   *
+   * @param file the uploaded PDF
+   * @param base this service's own address as the caller reached it
+   * @return 202 with the {@code "jobId"} to poll and an {@code "open"} address of this page waiting
+   *     on the job, 400 if the file is empty, or 500 with an {@code "error"} field if the upload
+   *     cannot be read
+   */
+  @PostMapping("/import-pdf")
+  public ResponseEntity<?> importPdf(
+      @RequestParam("file") MultipartFile file, UriComponentsBuilder base) {
+    if (file.isEmpty()) {
+      return ResponseEntity.badRequest().body(Map.of("error", "file is required"));
+    }
+    byte[] bytes;
+    try {
+      // Read now: Spring deletes the multipart temp file once this request returns.
+      bytes = file.getBytes();
+    } catch (Exception e) {
+      return failure(e, UPLOAD_FAILED);
+    }
+    String jobId =
+        jobService.submit(
+            () -> {
+              String text = RecipeText.fromPdf(bytes);
+              if (text.isBlank()) {
+                throw new IllegalStateException("No recipe text found in the PDF");
+              }
+              return recipeFrom(buildTextPrompt("a PDF", null, text), null);
+            },
+            PDF_FAILED);
+    return ResponseEntity.accepted()
+        .body(Map.of("status", "working", "jobId", jobId, "open", jobPage(base, jobId)));
+  }
+
+  /** The Recipe Helper page's address with the job to wait on, e.g. {@code http://host/?job=id}. */
+  private static String jobPage(UriComponentsBuilder base, String jobId) {
+    return base.replacePath("/").replaceQuery(null).queryParam("job", jobId).toUriString();
+  }
+
+  /** The address if it is an http(s) link, else {@code null} (it is only kept as the source). */
+  static @Nullable String httpUrlOrNull(@Nullable String url) {
+    if (url == null || url.isBlank()) {
+      return null;
+    }
+    try {
+      URI uri = URI.create(url.strip());
+      String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+      boolean web = "http".equals(scheme) || "https".equals(scheme);
+      return web && uri.getHost() != null ? uri.toString() : null;
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
+  }
+
+  private static String detailOf(Exception e) {
+    String detail = FriendlyErrors.detail(e);
+    return detail.length() > 300 ? detail.substring(0, 300) : detail;
+  }
+
+  static String buildTextPrompt(String source, @Nullable String title, String text) {
+    StringBuilder prompt =
+        new StringBuilder("the recipe in the text below, which was copied from ")
+            .append(source)
+            .append(
+                ". Keep its name, ingredients, amounts and steps as written; do not change them or"
+                    + " add your own. Leave out everything that is not part of the recipe (menus,"
+                    + " adverts, comments, links to other recipes).");
+    if (title != null && !title.isBlank()) {
+      prompt.append("\n\nThe page's title: ").append(title.strip());
+    }
+    return prompt.append("\n\nThe text:\n\n").append(text).toString();
+  }
+
+  /**
    * Starts a background job that transcribes an uploaded video/audio file and generates a recipe
    * from the transcript. Poll {@link #job(String)} for the result.
    *
@@ -163,7 +301,8 @@ public class RecipeController {
               if (transcript.isBlank() && onScreen.isBlank()) {
                 throw new IllegalStateException("No speech or on-screen text found in the video");
               }
-              return recipeFromVideo(new VideoText(transcript, onScreen, "", ""), null);
+              return recipeFrom(
+                  buildVideoPrompt(new VideoText(transcript, onScreen, "", "")), null);
             });
     return ResponseEntity.accepted().body(Map.of("jobId", jobId));
   }
@@ -202,8 +341,10 @@ public class RecipeController {
                 throw new IllegalStateException(
                     "No speech, on-screen text, or caption found for this video");
               }
-              return recipeFromVideo(
-                  new VideoText(transcript, onScreen, media.description(), media.title()), link);
+              return recipeFrom(
+                  buildVideoPrompt(
+                      new VideoText(transcript, onScreen, media.description(), media.title())),
+                  link);
             });
     return ResponseEntity.accepted().body(Map.of("jobId", jobId));
   }
@@ -245,12 +386,12 @@ public class RecipeController {
   record VideoText(String transcript, String onScreen, String caption, String title) {}
 
   /**
-   * Generates the recipe and, for linked videos, records the link as Mealie's {@code orgURL} so the
-   * saved recipe points back to the post (there is no recipe page to link to otherwise).
+   * Generates the recipe and, when the source has an address (a linked video, a shared page),
+   * records it as Mealie's {@code orgURL} so the saved recipe points back to it.
    */
   @SuppressWarnings("unchecked")
-  private Object recipeFromVideo(VideoText text, @Nullable String sourceUrl) throws Exception {
-    String recipeJson = anthropicService.generateRecipeJson(buildVideoPrompt(text));
+  private Object recipeFrom(String prompt, @Nullable String sourceUrl) throws Exception {
+    String recipeJson = anthropicService.generateRecipeJson(prompt);
     Object recipe = objectMapper.readValue(recipeJson, Object.class);
     if (sourceUrl != null && recipe instanceof Map<?, ?> map) {
       ((Map<String, Object>) map).put("orgURL", sourceUrl);

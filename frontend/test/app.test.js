@@ -29,6 +29,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  window.history.replaceState(null, '', '/')
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
@@ -257,6 +258,114 @@ describe('from a website', () => {
     $('btn-import').click()
     await flush()
     expect(visible('saved-link')).toBe(false)
+  })
+})
+
+describe('from a PDF', () => {
+  const choosePdf = (files = [new File(['%PDF'], 'soup.pdf')]) => {
+    Object.defineProperty($('pdf-input'), 'files', { value: files, configurable: true })
+    $('pdf-input').dispatchEvent(new Event('change'))
+  }
+
+  it('choosing a PDF clears the link and changes the button; typing a link changes it back', async () => {
+    await boot()
+    expect($('btn-import').disabled).toBe(true)
+    type('url-input', 'nope')
+    expect($('url-input').classList.contains('invalid')).toBe(true)
+    choosePdf()
+    expect($('url-input').value).toBe('')
+    expect($('url-input').classList.contains('invalid')).toBe(false)
+    expect($('pdf-pick-label').textContent).toBe('📄 soup.pdf')
+    expect($('pdf-pick').classList.contains('chosen')).toBe(true)
+    expect($('btn-import').textContent).toBe('Get the recipe')
+    expect($('btn-import').disabled).toBe(false)
+
+    choosePdf([])
+    expect($('pdf-pick-label').textContent).toContain('Choose a PDF')
+    expect($('pdf-pick').classList.contains('chosen')).toBe(false)
+    expect($('btn-import').textContent).toBe('Save to my cookbook')
+    expect($('btn-import').disabled).toBe(true)
+    type('url-input', 'https://site/soup')
+    expect($('btn-import').disabled).toBe(false)
+    type('url-input', '')
+    expect($('btn-import').disabled).toBe(true)
+  })
+
+  it('uploads the PDF, waits on the reading panel and opens the recipe', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    const { fetchMock } = await boot({
+      'POST /api/import-pdf': reply({ jobId: 'p1' }),
+      'POST /api/import-url': reply({ slug: 'wrong' }),
+      '/api/jobs/p1': reply({ status: 'done', recipe: { name: 'Soup' } }),
+    })
+    choosePdf()
+    $('btn-import').click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(visible('panel-reading')).toBe(true)
+    expect(visible('panel-transcribing')).toBe(false)
+    expect($('reading-elapsed').textContent).toBe('0:00 so far')
+    expect($('transcribing-elapsed').textContent).toBe('')
+    const pending = JSON.parse(localStorage.getItem('mealie.pendingJob'))
+    expect([pending.id, pending.kind]).toEqual(['p1', 'doc'])
+    const call = fetchMock.mock.calls.find(([u]) => u === '/api/import-pdf')
+    expect(call[1].method).toBe('POST')
+    expect(call[1].body.get('file').name).toBe('soup.pdf')
+    expect(fetchMock.mock.calls.some(([u]) => u === '/api/import-url')).toBe(false)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(visible('panel-review')).toBe(true)
+    expect($('rv-name').value).toBe('Soup')
+    expect(localStorage.getItem('mealie.pendingJob')).toBeNull()
+  })
+
+  it('a refused PDF goes back to the start with a message', async () => {
+    await boot({ 'POST /api/import-pdf': reply(null, { status: 500 }) })
+    choosePdf()
+    $('btn-import').click()
+    await flush()
+    expect(visible('panel-idle')).toBe(true)
+    expect($('error-box').textContent).toContain("couldn't start on that PDF")
+  })
+
+  it('starting over forgets the chosen PDF', async () => {
+    await boot({ 'POST /api/import-pdf': reply(null, { status: 500 }) })
+    choosePdf()
+    Object.defineProperty($('pdf-input'), 'files', { value: [], configurable: true })
+    $('btn-add-another').click()
+    expect($('pdf-pick-label').textContent).toContain('Choose a PDF')
+    expect($('btn-import').textContent).toBe('Save to my cookbook')
+  })
+})
+
+describe('from the Share shortcut', () => {
+  it('?job= in the address waits for that job on the reading panel and tidies the address', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    localStorage.setItem('mealie.pendingJob', JSON.stringify({ id: 'old', started: 1 }))
+    window.history.replaceState(null, '', '/?job=3f2a-9c_1')
+    await boot({ '/api/jobs/3f2a-9c_1': reply({ status: 'done', recipe: { name: 'Shared' } }) })
+    expect(window.location.search).toBe('')
+    expect(visible('panel-reading')).toBe(true)
+    const pending = JSON.parse(localStorage.getItem('mealie.pendingJob'))
+    expect([pending.id, pending.kind]).toEqual(['3f2a-9c_1', 'doc'])
+    await vi.advanceTimersByTimeAsync(3000)
+    expect($('rv-name').value).toBe('Shared')
+  })
+
+  it('a resumed PDF or shared-page job comes back on the reading panel', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    localStorage.setItem('mealie.pendingJob', JSON.stringify({ id: 'd1', started: Date.now(), kind: 'doc' }))
+    await boot({ '/api/jobs/d1': reply({ status: 'running' }) })
+    expect(visible('panel-reading')).toBe(true)
+    expect(visible('panel-transcribing')).toBe(false)
+  })
+
+  it('an odd or empty job id in the address is ignored', async () => {
+    for (const search of ['/?job=a/b', '/?job=', `/?job=${'x'.repeat(65)}`]) {
+      window.history.replaceState(null, '', search)
+      const { fetchMock } = await boot()
+      expect(visible('panel-idle')).toBe(true)
+      expect(localStorage.getItem('mealie.pendingJob')).toBeNull()
+      expect(fetchMock.mock.calls.every(([u]) => u === '/api/config')).toBe(true)
+    }
   })
 })
 

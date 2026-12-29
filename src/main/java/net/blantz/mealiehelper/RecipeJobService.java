@@ -95,6 +95,18 @@ public class RecipeJobService {
    * @return the id to poll with {@link #get(String)}
    */
   public String submit(Callable<Object> work) {
+    return submit(work, FALLBACK_ERROR);
+  }
+
+  /**
+   * Starts {@code work} in the background, as {@link #submit(Callable)}, with the plain-language
+   * message to show when it fails for a reason {@link FriendlyErrors} has no sentence for.
+   *
+   * @param work produces the recipe object; any exception marks the job as failed
+   * @param fallbackError the message for an unexplained failure
+   * @return the job id to poll with {@link #get(String)}
+   */
+  public String submit(Callable<Object> work, String fallbackError) {
     evictExpired();
     String id = UUID.randomUUID().toString();
     jobs.put(id, new Job(Status.RUNNING, null, null, null, null));
@@ -110,7 +122,7 @@ public class RecipeJobService {
                 new Job(
                     Status.ERROR,
                     null,
-                    FriendlyErrors.explain(e, FALLBACK_ERROR),
+                    FriendlyErrors.explain(e, fallbackError),
                     detail,
                     clock.instant()));
           }

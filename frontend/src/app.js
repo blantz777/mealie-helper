@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Brian Lantz
 
-// Recipe Helper page: three ways in (a video, a recipe website, a description), a review form, and
-// saving to the Mealie cookbook. Every call goes to this service's own /api; the page never talks
+// Recipe Helper page: three ways in (a video, a recipe website or a PDF of one, a description), a
+// review form, and saving to the Mealie cookbook. The Share shortcut is a fourth: it sends a page
+// to /api/import-page itself and opens this page with ?job=<id> to wait for the recipe. Every call goes to this service's own /api; the page never talks
 // to the router or Mealie directly (the "Open in Mealie" link is a plain link).
 
 // Saved in the browser so a locked phone or reloaded page can carry on.
@@ -10,9 +11,11 @@ export const PENDING_KEY = 'mealie.pendingJob'
 export const DRAFT_KEY = 'mealie.draft'
 // Fields the review form doesn't show and that shouldn't be saved as fact.
 const DROP_FIELDS = ['nutrition', 'tags', 'recipeCategory']
-const PANELS = ['idle', 'generating', 'importing', 'transcribing', 'review', 'saved']
+const PANELS = ['idle', 'generating', 'importing', 'reading', 'transcribing', 'review', 'saved']
 const SAVE_LABEL = '✓ Save to my cookbook'
 const IMAGE_LABEL = '🎨 Add a picture'
+const IMPORT_LABEL = 'Save to my cookbook'
+const PDF_LABEL = 'Get the recipe'
 // Polling: every 3 s; give up after 10 failed polls in a row while the page is visible.
 export const POLL_MS = 3000
 const MAX_FAILURES = 10
@@ -131,6 +134,7 @@ export async function generate() {
 // ── From a website ───────────────────────────────────────────────────────────
 
 export async function importUrl() {
+  if (el('pdf-input').files[0]) return importPdf()
   const url = el('url-input').value.trim()
   if (!isValidUrl(url)) return
   hide('error-box')
@@ -143,6 +147,24 @@ export async function importUrl() {
     state.recipe = null
     renderSaved('', data.slug)
     showPanel('saved')
+  } catch (e) {
+    failToStart(e)
+  }
+}
+
+// A PDF of the page (for sites that need a sign-in): the server reads it as a job, then review.
+async function importPdf() {
+  hide('error-box')
+  showPanel('reading')
+  try {
+    const formData = new FormData()
+    formData.append('file', el('pdf-input').files[0])
+    const res = await fetch('/api/import-pdf', { method: 'POST', body: formData })
+    if (!res.ok) throw await apiError(res, "We couldn't start on that PDF. Please try again.")
+    const { jobId } = await res.json()
+    const pending = { id: jobId, started: Date.now(), kind: 'doc' }
+    store(PENDING_KEY, pending)
+    await finishJob(pending)
   } catch (e) {
     failToStart(e)
   }
@@ -189,7 +211,10 @@ async function finishJob(pending) {
   }
 }
 
-// The server runs videos as a job; poll it. While the phone is locked the browser pauses us, so
+// A job is a video ('transcribing' panel) or a PDF or shared page (kind 'doc', 'reading' panel).
+const jobPanel = pending => (pending.kind === 'doc' ? 'reading' : 'transcribing')
+
+// The server runs videos, PDFs and shared pages as a job; poll it. While the phone is locked the browser pauses us, so
 // failures only count while the page is visible, and coming back polls straight away.
 function onVisible() {
   if (!document.hidden && wakePoll) wakePoll()
@@ -206,7 +231,7 @@ async function waitForJob(pending) {
   let failures = 0
   const tick = () => {
     const secs = Math.max(0, Math.round((Date.now() - pending.started) / 1000))
-    el('transcribing-elapsed').textContent =
+    el(`${jobPanel(pending)}-elapsed`).textContent =
       `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} so far`
   }
   tick()
@@ -507,7 +532,9 @@ export function startOver() {
   el('url-input').value = ''
   el('video-url-input').value = ''
   el('video-input').value = ''
+  el('pdf-input').value = ''
   updateFilePick()
+  updatePdfPick()
   hide('error-box')
   if (!isHidden('advanced')) toggleAdvanced()
   showPanel('idle')
@@ -521,12 +548,23 @@ function updateFilePick() {
   el('file-pick-label').textContent = file ? `🎥 ${file.name}` : '📁 Choose a video from this device'
 }
 
+function updatePdfPick() {
+  const file = el('pdf-input').files[0]
+  el('pdf-pick').classList.toggle('chosen', !!file)
+  el('pdf-pick-label').textContent = file ? `📄 ${file.name}` : '📄 Choose a PDF of the recipe'
+  el('btn-import').textContent = file ? PDF_LABEL : IMPORT_LABEL
+  el('btn-import').disabled = !file && !isValidUrl(el('url-input').value.trim())
+}
+
 function watchUrl(id, onEnter) {
   el(id).addEventListener('input', () => {
     const v = el(id).value.trim()
     el(id).classList.toggle('invalid', !!v && !isValidUrl(v))
     if (id === 'video-url-input' && v) { el('video-input').value = ''; updateFilePick() }
-    if (id === 'url-input') el('btn-import').disabled = !isValidUrl(v)
+    if (id === 'url-input') {
+      if (v) el('pdf-input').value = ''
+      updatePdfPick()
+    }
   })
   el(id).addEventListener('keydown', e => {
     if (e.key === 'Enter' && isValidUrl(el(id).value.trim())) onEnter()
@@ -570,6 +608,13 @@ function wire() {
     updateFilePick()
     if (el('video-input').files[0]) el('video-url-input').value = ''
   })
+  el('pdf-input').addEventListener('change', () => {
+    if (el('pdf-input').files[0]) {
+      el('url-input').value = ''
+      el('url-input').classList.remove('invalid')
+    }
+    updatePdfPick()
+  })
   watchUrl('video-url-input', transcribeVideo)
   watchUrl('url-input', importUrl)
   el('prompt-input').addEventListener('keydown', e => {
@@ -579,17 +624,30 @@ function wire() {
 }
 
 /**
- * Wires the page, then carries on with a running video job or an unsaved draft.
+ * The job named in the address (?job=<id>, how the Share shortcut hands over a page it sent), as a
+ * pending job; the address is tidied so a reload doesn't start waiting on it again.
+ */
+function jobFromAddress() {
+  const id = new URLSearchParams(window.location.search).get('job')
+  if (!id || !/^[\w-]{1,64}$/.test(id)) return null
+  window.history.replaceState(null, '', window.location.pathname)
+  const pending = { id, started: Date.now(), kind: 'doc' }
+  store(PENDING_KEY, pending)
+  return pending
+}
+
+/**
+ * Wires the page, then carries on with a running job or an unsaved draft.
  *
  * @returns {Promise<void>} resolves once the config is loaded (a resumed job keeps running)
  */
 export async function start() {
   wire()
   el('btn-import').disabled = true
-  const pending = load(PENDING_KEY)
+  const pending = jobFromAddress() || load(PENDING_KEY)
   const draft = load(DRAFT_KEY)
   if (pending && pending.id) {
-    showPanel('transcribing')
+    showPanel(jobPanel(pending))
     finishJob(pending)
   } else if (draft && typeof draft === 'object') {
     openReview(draft)

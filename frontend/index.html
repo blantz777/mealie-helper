@@ -57,9 +57,15 @@
         autocapitalize="off" autocorrect="off" spellcheck="false"
         placeholder="https://www.allrecipes.com/…"
       />
+      <div class="or">— or —</div>
+      <label class="file-pick" id="pdf-pick">
+        <span id="pdf-pick-label">📄 Choose a PDF of the recipe</span>
+        <input type="file" id="pdf-input" accept="application/pdf,.pdf" />
+      </label>
       <div class="hint">
-        Works with most recipe websites. The recipe goes straight into your cookbook.
-        For a video post (Facebook, Instagram, TikTok), use “From a video” instead.
+        A link works with most recipe websites, and the recipe goes straight into your cookbook.
+        If the page needs you to sign in, print it to a PDF and choose that file instead.
+        For a video post (Facebook, Instagram, TikTok), use “From a video”.
       </div>
       <div class="btn-row">
         <button class="btn" id="btn-import">Save to my cookbook</button>
@@ -90,6 +96,15 @@
     <div class="spinner-icon">🌐</div>
     <div>Reading the recipe page…</div>
     <div class="spinner-sub">This usually takes a few seconds.</div>
+  </div>
+
+  <div id="panel-reading" class="spinner hidden">
+    <div class="spinner-icon">📄</div>
+    <div>Reading the recipe and writing it up…</div>
+    <div class="spinner-sub">
+      Usually about a minute. You can lock your phone. Come back to this page and it will carry on.
+    </div>
+    <div class="elapsed" id="reading-elapsed"></div>
   </div>
 
   <div id="panel-transcribing" class="spinner hidden">

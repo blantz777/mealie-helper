@@ -44,6 +44,17 @@ class RecipeControllerTest {
 
   private RecipeController controller;
 
+  private static MealieProperties props() {
+    MealieProperties props = new MealieProperties();
+    props.setBaseUrl("http://mealie:9925/");
+    return props;
+  }
+
+  private static org.springframework.web.util.UriComponentsBuilder base() {
+    return org.springframework.web.util.UriComponentsBuilder.fromUriString(
+        "http://helper:8084/api/import-page?x=1");
+  }
+
   @BeforeEach
   void setUp() {
     controller =
@@ -55,7 +66,8 @@ class RecipeControllerTest {
             videoDownloadService,
             new RecipeJobService(new DirectExecutorService(), java.time.Clock.systemUTC()),
             frameService,
-            new ObjectMapper());
+            new ObjectMapper(),
+            props());
   }
 
   @Test
@@ -388,7 +400,8 @@ class RecipeControllerTest {
             videoDownloadService,
             held,
             frameService,
-            new ObjectMapper());
+            new ObjectMapper(),
+            props());
     String id = held.submit(() -> "x");
     assertEquals(Map.of("status", "running"), c.job(id).getBody());
   }
@@ -505,5 +518,173 @@ class RecipeControllerTest {
         controller.generateImage(Map.of("slug", "pasta", "name", "Pasta", "description", "Yum"));
     assertEquals(HttpStatus.OK, response.getStatusCode());
     verify(mealieService).uploadRecipeImage("pasta", png);
+  }
+
+  // ── importPage ─────────────────────────────────────────────────────────────
+
+  @Test
+  @DisplayName("importPage with missing or blank html returns 400")
+  void importPageNoHtml() {
+    assertEquals(HttpStatus.BAD_REQUEST, controller.importPage(Map.of(), base()).getStatusCode());
+    assertEquals(
+        HttpStatus.BAD_REQUEST,
+        controller.importPage(Map.of("html", "  "), base()).getStatusCode());
+    verifyNoInteractions(mealieService);
+  }
+
+  @Test
+  @DisplayName("importPage saves through Mealie's scraper and links to the saved recipe")
+  void importPageSavedByMealie() throws Exception {
+    when(mealieService.importFromHtml("<html>r</html>", "https://site.example/r"))
+        .thenReturn("my pasta");
+    ResponseEntity<?> response =
+        controller.importPage(
+            Map.of("html", "<html>r</html>", "url", " https://site.example/r "), base());
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(
+        Map.of(
+            "status", "saved",
+            "slug", "my pasta",
+            "open", "http://mealie:9925/g/home/r/my%20pasta"),
+        response.getBody());
+    verifyNoInteractions(anthropicService);
+  }
+
+  @Test
+  @DisplayName("importPage falls back to the page's text when Mealie finds no recipe")
+  void importPageFallsBackToText() throws Exception {
+    String html =
+        "<html><head><title>t</title><script>var x</script></head><body><nav>Menu</nav>"
+            + "<p>2 cups flour</p><footer>About us</footer></body></html>";
+    when(mealieService.importFromHtml(html, "https://site.example/r"))
+        .thenThrow(new IllegalStateException("No recipe found in the page's HTML"));
+    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
+
+    ResponseEntity<?> response =
+        controller.importPage(
+            Map.of("html", html, "url", "https://site.example/r", "title", " Best Bread "), base());
+
+    @SuppressWarnings("unchecked")
+    Map<String, Object> body = (Map<String, Object>) response.getBody();
+    assertEquals("working", body.get("status"));
+    assertEquals("http://helper:8084/?job=" + body.get("jobId"), body.get("open"));
+    Map<String, Object> job = jobResult(response);
+    assertEquals("done", job.get("status"));
+    assertEquals(Map.of("name", "Bread", "orgURL", "https://site.example/r"), job.get("recipe"));
+    verify(anthropicService)
+        .generateRecipeJson(
+            RecipeController.buildTextPrompt("a web page", " Best Bread ", "2 cups flour"));
+  }
+
+  @Test
+  @DisplayName("importPage job with no text on the page ends in a plain error")
+  void importPageNoText() throws Exception {
+    when(mealieService.importFromHtml(anyString(), isNull()))
+        .thenThrow(new RuntimeException("Mealie API error (400): " + "x".repeat(400)));
+    Map<String, Object> job =
+        jobResult(
+            controller.importPage(
+                Map.of("html", "<html><body><script>1</script></body></html>"), base()));
+    assertEquals("error", job.get("status"));
+    assertEquals(FriendlyErrors.NO_RECIPE_TEXT, job.get("error"));
+    verifyNoInteractions(anthropicService);
+  }
+
+  @Test
+  @DisplayName("importPage job reports the page message when the recipe can't be written")
+  void importPageModelFails() throws Exception {
+    when(mealieService.importFromHtml(anyString(), isNull())).thenThrow(new RuntimeException("no"));
+    when(anthropicService.generateRecipeJson(anyString())).thenThrow(new RuntimeException("odd"));
+    Map<String, Object> job =
+        jobResult(controller.importPage(Map.of("html", "<p>flour</p>", "url", "nope"), base()));
+    assertEquals(RecipeController.PAGE_FAILED, job.get("error"));
+  }
+
+  @Test
+  @DisplayName("httpUrlOrNull keeps only http(s) links with a host")
+  void httpUrlOrNull() {
+    assertEquals(
+        "https://a.example/r?x=1", RecipeController.httpUrlOrNull(" https://a.example/r?x=1"));
+    assertEquals("HTTP://a.example", RecipeController.httpUrlOrNull("HTTP://a.example"));
+    assertNull(RecipeController.httpUrlOrNull(null));
+    assertNull(RecipeController.httpUrlOrNull("  "));
+    assertNull(RecipeController.httpUrlOrNull("file:///etc/passwd"));
+    assertNull(RecipeController.httpUrlOrNull("javascript:alert(1)"));
+    assertNull(RecipeController.httpUrlOrNull("/relative/path"));
+    assertNull(RecipeController.httpUrlOrNull("http:///nohost"));
+    assertNull(RecipeController.httpUrlOrNull("not a url"));
+  }
+
+  @Test
+  @DisplayName("buildTextPrompt names the source, adds a title only when there is one")
+  void buildTextPrompt() {
+    String withTitle = RecipeController.buildTextPrompt("a PDF", " Soup ", "boil");
+    assertTrue(withTitle.startsWith("the recipe in the text below, which was copied from a PDF."));
+    assertTrue(withTitle.contains("\n\nThe page's title: Soup\n\nThe text:\n\nboil"));
+    assertFalse(RecipeController.buildTextPrompt("a PDF", null, "boil").contains("title"));
+    assertFalse(RecipeController.buildTextPrompt("a PDF", " ", "boil").contains("title"));
+  }
+
+  // ── importPdf ──────────────────────────────────────────────────────────────
+
+  @Test
+  @DisplayName("importPdf with empty file returns 400")
+  void importPdfEmpty() {
+    MockMultipartFile file = new MockMultipartFile("file", "r.pdf", "application/pdf", new byte[0]);
+    assertEquals(HttpStatus.BAD_REQUEST, controller.importPdf(file, base()).getStatusCode());
+  }
+
+  @Test
+  @DisplayName("importPdf with unreadable upload returns 500")
+  void importPdfUnreadable() throws Exception {
+    MultipartFile file = mock(MultipartFile.class);
+    when(file.isEmpty()).thenReturn(false);
+    when(file.getBytes()).thenThrow(new java.io.IOException("disk gone"));
+    ResponseEntity<?> response = controller.importPdf(file, base());
+    assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+  }
+
+  @Test
+  @DisplayName("importPdf job writes the recipe from the PDF's text, with no orgURL")
+  void importPdfSuccess() throws Exception {
+    MockMultipartFile file =
+        new MockMultipartFile(
+            "file", "r.pdf", "application/pdf", RecipeTextTest.pdf("2 cups flour"));
+    when(anthropicService.generateRecipeJson(anyString())).thenReturn("{\"name\":\"Bread\"}");
+
+    ResponseEntity<?> response = controller.importPdf(file, base());
+
+    @SuppressWarnings("unchecked")
+    Map<String, Object> body = (Map<String, Object>) response.getBody();
+    assertEquals("http://helper:8084/?job=" + body.get("jobId"), body.get("open"));
+    Map<String, Object> job = jobResult(response);
+    assertEquals("done", job.get("status"));
+    assertEquals(Map.of("name", "Bread"), job.get("recipe"));
+    verify(anthropicService)
+        .generateRecipeJson(RecipeController.buildTextPrompt("a PDF", null, "2 cups flour"));
+  }
+
+  @Test
+  @DisplayName("importPdf job with a picture-only PDF or a non-PDF ends in a plain error")
+  void importPdfNoTextOrNotPdf() throws Exception {
+    MockMultipartFile blank =
+        new MockMultipartFile("file", "r.pdf", "application/pdf", RecipeTextTest.pdf(null));
+    assertEquals(
+        FriendlyErrors.NO_RECIPE_TEXT, jobResult(controller.importPdf(blank, base())).get("error"));
+    MockMultipartFile junk =
+        new MockMultipartFile("file", "r.pdf", "application/pdf", new byte[] {1, 2, 3});
+    assertEquals(
+        FriendlyErrors.NOT_A_PDF, jobResult(controller.importPdf(junk, base())).get("error"));
+    verifyNoInteractions(anthropicService);
+  }
+
+  @Test
+  @DisplayName("importPdf job reports the PDF message when the recipe can't be written")
+  void importPdfModelFails() throws Exception {
+    MockMultipartFile file =
+        new MockMultipartFile("file", "r.pdf", "application/pdf", RecipeTextTest.pdf("flour"));
+    when(anthropicService.generateRecipeJson(anyString())).thenThrow(new RuntimeException("odd"));
+    assertEquals(
+        RecipeController.PDF_FAILED, jobResult(controller.importPdf(file, base())).get("error"));
   }
 }

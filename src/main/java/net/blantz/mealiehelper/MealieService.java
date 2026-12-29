@@ -25,6 +25,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -38,8 +39,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Client for the Mealie recipe-management REST API: imports recipes from a URL and saves
- * AI-generated recipe JSON as new Mealie recipes.
+ * Client for the Mealie recipe-management REST API: imports recipes from a URL or from page HTML,
+ * and saves AI-generated recipe JSON as new Mealie recipes.
  *
  * <p>{@link #saveRecipe(String)} works around a Mealie slug-uniqueness quirk by creating a
  * temp-named stub recipe first, then {@code PATCH}ing it with the real name and full content — see
@@ -106,6 +107,81 @@ public class MealieService {
           "Mealie API error (" + response.statusCode() + "): " + response.body());
     }
     return response.body().replaceAll("\"", "").trim();
+  }
+
+  /**
+   * Imports a recipe into Mealie from page HTML the caller already holds (a page behind a login,
+   * sent from the reader's own browser), using Mealie's scraper without Mealie fetching anything.
+   *
+   * <p>Mealie's last-resort scraper accepts any page with a title and saves a recipe with no
+   * ingredients and no steps. Such a result is deleted again and reported as a failure, so the
+   * caller can fall back to reading the page text.
+   *
+   * @param html the page's HTML
+   * @param url the page's address, saved as the recipe's source; {@code null} when unknown
+   * @return the slug of the newly created recipe
+   * @throws Exception if the HTTP call fails, Mealie returns a non-2xx status, or the page held no
+   *     recipe
+   */
+  public String importFromHtml(String html, @Nullable String url) throws Exception {
+    Map<String, Object> fields = new HashMap<>();
+    fields.put("data", html);
+    fields.put("includeCategories", true);
+    fields.put("includeTags", true);
+    if (url != null) {
+      fields.put("url", url);
+    }
+    HttpRequest request =
+        HttpRequest.newBuilder()
+            .uri(URI.create(props.getBaseUrl() + "/api/recipes/create/html-or-json"))
+            .header("Authorization", "Bearer " + props.getToken())
+            .header("Content-Type", "application/json")
+            .timeout(Duration.ofSeconds(60))
+            .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(fields)))
+            .build();
+
+    HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+    if (response.statusCode() >= 300) {
+      throw new RuntimeException(
+          "Mealie API error (" + response.statusCode() + "): " + response.body());
+    }
+    String slug = response.body().replaceAll("\"", "").trim();
+    if (!hasContent(slug)) {
+      deleteStub(slug);
+      throw new IllegalStateException("No recipe found in the page's HTML");
+    }
+    return slug;
+  }
+
+  /**
+   * Whether the saved recipe has at least one ingredient or step. A recipe that can't be read back
+   * counts as having content: it is left alone rather than deleted on a guess.
+   */
+  @SuppressWarnings("unchecked")
+  private boolean hasContent(String slug) {
+    try {
+      HttpRequest req =
+          HttpRequest.newBuilder()
+              .uri(URI.create(props.getBaseUrl() + "/api/recipes/" + slug))
+              .header("Authorization", "Bearer " + props.getToken())
+              .timeout(Duration.ofSeconds(10))
+              .GET()
+              .build();
+      HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
+      if (resp.statusCode() >= 300) {
+        return true;
+      }
+      Map<String, Object> recipe = objectMapper.readValue(resp.body(), Map.class);
+      return nonEmptyList(recipe.get("recipeIngredient"))
+          || nonEmptyList(recipe.get("recipeInstructions"));
+    } catch (Exception e) {
+      log.warn("MealieService.hasContent: could not read slug={}: {}", slug, e.getMessage());
+      return true;
+    }
+  }
+
+  private static boolean nonEmptyList(@Nullable Object value) {
+    return value instanceof List<?> list && !list.isEmpty();
   }
 
   /**
