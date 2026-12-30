@@ -29,6 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -194,11 +195,11 @@ public class RecipeController {
             () -> {
               String text = RecipeText.fromHtml(html);
               log.info(
-                  "Shared page {}: {} characters of HTML, {} of text, 'ingredients' {}",
+                  "Shared page {}: {} characters of HTML, {} of text, 'ingredients' found: {}",
                   url,
                   html.length(),
                   text.length(),
-                  text.toLowerCase(Locale.ROOT).contains("ingredients") ? "found" : "not found");
+                  text.toLowerCase(Locale.ROOT).contains("ingredients"));
               if (text.isBlank()) {
                 throw new IllegalStateException("No recipe text found in the page");
               }
@@ -256,7 +257,9 @@ public class RecipeController {
     try {
       return mealieService.importFromHtml(html, url);
     } catch (Exception e) {
-      log.info("Mealie read no recipe from the page's HTML: {}", detailOf(e));
+      log.info(
+          "Mealie read no recipe from the page's HTML: {}",
+          StringUtils.truncate(FriendlyErrors.detail(e), 300));
     }
     String embedded = RecipeText.embeddedRecipe(html).orElse(null);
     if (embedded == null) {
@@ -265,7 +268,9 @@ public class RecipeController {
     try {
       return mealieService.importFromHtml(embedded, url);
     } catch (Exception e) {
-      log.info("Mealie read no recipe from the page's embedded data: {}", detailOf(e));
+      log.info(
+          "Mealie read no recipe from the page's embedded data: {}",
+          StringUtils.truncate(FriendlyErrors.detail(e), 300));
       return null;
     }
   }
@@ -294,10 +299,11 @@ public class RecipeController {
 
   /** The address if it is an http(s) link, else {@code null} (it is only kept as the source). */
   static @Nullable String httpUrlOrNull(@Nullable String url) {
-    if (url == null || url.isBlank()) {
+    if (url == null) {
       return null;
     }
     try {
+      // A blank address parses to one with no scheme, so it ends as null below.
       URI uri = URI.create(url.strip());
       String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
       boolean web = "http".equals(scheme) || "https".equals(scheme);
@@ -305,11 +311,6 @@ public class RecipeController {
     } catch (IllegalArgumentException e) {
       return null;
     }
-  }
-
-  private static String detailOf(Exception e) {
-    String detail = FriendlyErrors.detail(e);
-    return detail.length() > 300 ? detail.substring(0, 300) : detail;
   }
 
   static String buildTextPrompt(String source, @Nullable String title, String text) {
@@ -458,7 +459,7 @@ public class RecipeController {
       recipe = objectMapper.readValue(recipeJson, Object.class);
     } catch (JsonProcessingException e) {
       // Keep what the model said instead (often "there is no recipe in this text") for Details.
-      String reply = recipeJson.length() > 500 ? recipeJson.substring(0, 500) : recipeJson;
+      String reply = recipeJson.substring(0, Math.min(recipeJson.length(), 500));
       throw new IllegalStateException("The model's reply was not a recipe: " + reply, e);
     }
     if (sourceUrl != null && recipe instanceof Map<?, ?> map) {

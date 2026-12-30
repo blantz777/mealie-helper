@@ -121,7 +121,7 @@ final class RecipeText {
       }
     }
     String text = String.join("\n\n", parts);
-    return text.length() > MAX_NOTE_CHARS ? text.substring(0, MAX_NOTE_CHARS) : text;
+    return text.substring(0, Math.min(text.length(), MAX_NOTE_CHARS));
   }
 
   /** How deep a schema.org Recipe is looked for inside a page's embedded data. */
@@ -159,11 +159,12 @@ final class RecipeText {
   }
 
   /** The first object typed Recipe in {@code node}: itself, or inside its arrays and fields. */
-  private static @Nullable JsonNode findRecipe(@Nullable JsonNode node, int depth) {
-    if (node == null || depth > MAX_DEPTH || !node.isContainerNode()) {
+  private static @Nullable JsonNode findRecipe(JsonNode node, int depth) {
+    if (depth > MAX_DEPTH) {
       return null;
     }
-    if (node.isObject() && isRecipeType(node.get("@type"))) {
+    // Only an object has a "@type"; a list or a plain value answers null for it.
+    if (isRecipeType(node.get("@type"))) {
       return node;
     }
     for (JsonNode child : node) {
@@ -234,6 +235,6 @@ final class RecipeText {
 
   private static String clip(String text) {
     String stripped = text.strip();
-    return stripped.length() > MAX_CHARS ? stripped.substring(0, MAX_CHARS) : stripped;
+    return stripped.substring(0, Math.min(stripped.length(), MAX_CHARS));
   }
 }

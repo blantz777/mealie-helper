@@ -636,6 +636,8 @@ class RecipeControllerTest {
     Map<String, Object> job =
         jobResult(controller.importPage(Map.of("html", "<p>flour</p>", "url", "nope"), base()));
     assertEquals(RecipeController.PAGE_FAILED, job.get("error"));
+    // The page embeds no recipe, so Mealie is asked once, about the HTML only.
+    verify(mealieService, times(1)).importFromHtml(any(), any());
   }
 
   private static final String LD_PAGE =
@@ -715,6 +717,8 @@ class RecipeControllerTest {
     assertEquals("HTTP://a.example", RecipeController.httpUrlOrNull("HTTP://a.example"));
     assertNull(RecipeController.httpUrlOrNull(null));
     assertNull(RecipeController.httpUrlOrNull("  "));
+    assertNull(RecipeController.httpUrlOrNull(""));
+    assertNull(RecipeController.httpUrlOrNull("ftp://a.example/r"));
     assertNull(RecipeController.httpUrlOrNull("file:///etc/passwd"));
     assertNull(RecipeController.httpUrlOrNull("javascript:alert(1)"));
     assertNull(RecipeController.httpUrlOrNull("/relative/path"));

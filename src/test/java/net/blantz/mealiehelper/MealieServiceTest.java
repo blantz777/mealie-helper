@@ -204,6 +204,12 @@ class MealieServiceTest {
     assertEquals("my-pasta", service.importFromHtml("<html/>", null));
     stubHtmlImport("not json", 200);
     assertEquals("my-pasta", service.importFromHtml("<html/>", null));
+    // Any answer from 300 up is "can't read", whatever its body says.
+    String empty = "{\"recipeIngredient\":[],\"recipeInstructions\":[]}";
+    stubHtmlImport(empty, 500);
+    assertEquals("my-pasta", service.importFromHtml("<html/>", null));
+    stubHtmlImport(empty, 300);
+    assertEquals("my-pasta", service.importFromHtml("<html/>", null));
     wireMock.verify(0, deleteRequestedFor(urlEqualTo("/api/recipes/my-pasta")));
   }
 
@@ -217,6 +223,12 @@ class MealieServiceTest {
     RuntimeException e =
         assertThrows(RuntimeException.class, () -> service.importFromHtml("<html/>", null));
     assertEquals("Mealie API error (400): bad recipe data", e.getMessage());
+
+    wireMock.stubFor(
+        post(urlEqualTo("/api/recipes/create/html-or-json"))
+            .willReturn(aResponse().withStatus(300).withBody("elsewhere")));
+    e = assertThrows(RuntimeException.class, () -> service.importFromHtml("<html/>", null));
+    assertEquals("Mealie API error (300): elsewhere", e.getMessage());
   }
 
   // ── addNotes ───────────────────────────────────────────────────────────────
@@ -254,6 +266,12 @@ class MealieServiceTest {
         patch(urlEqualTo("/api/recipes/soup")).willReturn(aResponse().withStatus(500)));
     java.util.List<RecipeText.Note> notes = java.util.List.of(new RecipeText.Note("Tips", "x"));
     assertEquals(1, warningsDuring(() -> service.addNotes("soup", notes)).size());
+    wireMock.stubFor(
+        patch(urlEqualTo("/api/recipes/soup")).willReturn(aResponse().withStatus(300)));
+    assertEquals(1, warningsDuring(() -> service.addNotes("soup", notes)).size());
+    wireMock.stubFor(
+        patch(urlEqualTo("/api/recipes/soup")).willReturn(aResponse().withStatus(299)));
+    assertEquals(0, warningsDuring(() -> service.addNotes("soup", notes)).size());
     wireMock.stop();
     assertEquals(1, warningsDuring(() -> service.addNotes("soup", notes)).size());
   }

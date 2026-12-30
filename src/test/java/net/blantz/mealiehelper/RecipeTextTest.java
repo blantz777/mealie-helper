@@ -280,6 +280,14 @@ class RecipeTextTest {
   }
 
   @Test
+  @DisplayName("fromPdf cuts a very long PDF to the limit")
+  void fromPdfClips() throws Exception {
+    String text = RecipeText.fromPdf(pdf("a".repeat(1000), RecipeText.MAX_PDF_PAGES));
+    assertEquals(RecipeText.MAX_CHARS, text.length());
+    assertTrue(text.startsWith("aaaa"));
+  }
+
+  @Test
   @DisplayName("fromPdf stops after the page limit")
   void fromPdfPageLimit() throws Exception {
     String text = RecipeText.fromPdf(pdf("flour", RecipeText.MAX_PDF_PAGES + 1));
