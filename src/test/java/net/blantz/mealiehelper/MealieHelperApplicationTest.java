@@ -58,7 +58,7 @@ class MealieHelperApplicationTest {
     assertThat(mealie.getRecipeMaxTokens()).isEqualTo(4096);
     assertThat(mealie.getVisionUrl())
         .isEqualTo("http://defiant.blantz.net:8080/v1/chat/completions");
-    assertThat(mealie.getWhisperBaseUrl()).isEqualTo("http://10.0.1.247:9000");
+    assertThat(mealie.getWhisperBaseUrl()).isEqualTo("http://10.0.1.245:9000");
     assertThat(mealie.getImageUrl()).isEqualTo("http://defiant.blantz.net:11435");
     assertThat(mealie.getImageModel()).isEqualTo("x/flux2-klein:4b");
   }
