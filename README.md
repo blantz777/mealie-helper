@@ -1,5 +1,7 @@
 # mealie-helper — Recipe Helper for Mealie
 
+![Recipe Helper: a video becomes a recipe and an entry in Mealie; also websites, PDFs and a description](docs/banner.svg)
+
 A small Spring Boot service (port `cluster.mealie-helper.port`, 8084) with a phone-first page for
 getting recipes into the self-hosted [Mealie](https://mealie.io) cookbook on the Synology
 (`mealie.base-url`): from a cooking video (link or file), from a recipe website (a link, a PDF of
